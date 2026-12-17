@@ -12,7 +12,7 @@ namespace DnDGen.Api
 {
     public static class StartupExtensions
     {
-        public static void ConfigureDndgenServices(this IServiceCollection services, params JsonConverter[] converters)
+        public static void ConfigureDndgenServices(this IServiceCollection services)
         {
             var openTelemetry = services.AddOpenTelemetry()
                 .UseFunctionsWorkerDefaults();
@@ -30,9 +30,6 @@ namespace DnDGen.Api
                     }
                 };
                 settings.NullValueHandling = NullValueHandling.Ignore;
-
-                foreach (var converter in converters)
-                    settings.Converters.Add(converter);
 
                 workerOptions.Serializer = new NewtonsoftJsonObjectSerializer(settings);
             });
