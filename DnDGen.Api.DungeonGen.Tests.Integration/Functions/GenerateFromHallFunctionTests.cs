@@ -227,6 +227,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(0)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
+        [TestCase(EncounterSpecifications.MaximumLevel + 2)]
         public async Task Run_ReturnsBadRequest_PartyLevel(int level)
         {
             var url = GetUrl(partyLevel: level);

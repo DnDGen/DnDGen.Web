@@ -198,6 +198,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
 
         [TestCase(0)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
+        [TestCase(EncounterSpecifications.MaximumLevel + 2)]
         public async Task Run_ReturnsInvalid_Level(int level)
         {
             var url = GetUrl(level: level);

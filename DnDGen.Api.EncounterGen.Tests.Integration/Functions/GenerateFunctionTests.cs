@@ -45,22 +45,27 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsEncounter_WithCreaturesInTheV1Shape()
+        public async Task Run_ValidSpecifications_ReturnsCreaturesInTheV1Shape()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
             var response = await function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-            var json = JObject.Parse(StreamHelper.Read(response.Body));
+            var content = StreamHelper.Read(response.Body);
+            var json = JObject.Parse(content);
             var creatures = json["creatures"]!.Children().ToArray();
             Assert.That(creatures, Is.Not.Empty);
 
             foreach (var creature in creatures)
             {
-                Assert.That(creature["creature"]?["name"]?.Value<string>(), Is.Not.Empty, creature.ToString());
-                Assert.That(creature["quantity"]?.Value<int>(), Is.Positive, creature.ToString());
-                Assert.That(creature["challengeRating"]?.Value<string>(), Is.Not.Empty, creature.ToString());
+                var message = creature.ToString();
+                var name = creature["creature"]?["name"]?.Value<string>();
+                var quantity = creature["quantity"]?.Value<int>();
+                var challengeRating = creature["challengeRating"]?.Value<string>();
+                Assert.That(name, Is.Not.Empty, message);
+                Assert.That(quantity, Is.Positive, message);
+                Assert.That(challengeRating, Is.Not.Empty, message);
             }
         }
 
@@ -254,6 +259,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
 
         [TestCase(0)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
+        [TestCase(EncounterSpecifications.MaximumLevel + 2)]
         public async Task Run_ReturnsBadRequest_Level(int level)
         {
             var url = GetUrl(level: level);

@@ -7,7 +7,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Unit.Serialization
     public class EncounterCreatureV1ConverterTests
     {
         [Test]
-        public void WriteJson_WritesTheV1Shape()
+        public void WriteJson_EncounterCreature_WritesTheV1Shape()
         {
             var creature = new EncounterCreature
             {
@@ -22,7 +22,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Unit.Serialization
         }
 
         [Test]
-        public void WriteJson_WritesEachCreatureOfAnEncounterInTheV1Shape()
+        public void WriteJson_SeveralEncounterCreatures_WritesEachInTheV1Shape()
         {
             var encounter = new Encounter
             {

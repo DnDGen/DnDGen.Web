@@ -12,7 +12,6 @@ namespace DnDGen.Api
 {
     public static class StartupExtensions
     {
-        /// <param name="converters">Converters an API needs to keep its response contract, such as a v1 shape over a newer library model</param>
         public static void ConfigureDndgenServices(this IServiceCollection services, params JsonConverter[] converters)
         {
             var openTelemetry = services.AddOpenTelemetry()

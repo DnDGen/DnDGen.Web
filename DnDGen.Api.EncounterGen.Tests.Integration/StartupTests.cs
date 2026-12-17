@@ -3,6 +3,7 @@ using DnDGen.EncounterGen.Generators;
 using DnDGen.EncounterGen.Models;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace DnDGen.Api.EncounterGen.Tests.Integration
@@ -31,7 +32,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration
         }
 
         [Test]
-        public void Serializer_WritesEncounterCreaturesInTheV1Shape()
+        public void Serializer_EncounterCreature_WritesTheV1Shape()
         {
             var encounter = new Encounter
             {
@@ -39,10 +40,11 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration
             };
 
             var serializer = GetService<IOptions<WorkerOptions>>()!.Value.Serializer!;
-            var json = JObject.Parse(serializer.Serialize(encounter).ToString());
+            var serialized = serializer.Serialize(encounter);
+            var json = JObject.Parse(serialized.ToString());
 
-            var expected = JArray.Parse("[{\"creature\":{\"name\":\"Goblin\",\"description\":\"Warband\"},\"quantity\":4,\"challengeRating\":\"1/3\"}]");
-            Assert.That(JToken.DeepEquals(json["creatures"], expected), Is.True, json.ToString());
+            var creatures = json["creatures"]!.ToString(Formatting.None);
+            Assert.That(creatures, Is.EqualTo("[{\"creature\":{\"name\":\"Goblin\",\"description\":\"Warband\"},\"quantity\":4,\"challengeRating\":\"1/3\"}]"));
         }
     }
 }
