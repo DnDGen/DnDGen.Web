@@ -84,7 +84,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
             var expectedEncounter = new Encounter
             {
-                Creatures = [new EncounterCreature { Name = "Goblin", Description = "Warband", Quantity = 4, ChallengeRating = ChallengeRatingConstants.OneThird }]
+                Creatures = [new EncounterCreature { Name = "Goblin", Description = "Chieftain", Quantity = 4, ChallengeRating = ChallengeRatingConstants.OneThird }]
             };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
@@ -99,7 +99,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             var encounter = StreamHelper.Read<EncounterV1>(response.Body);
             var creature = encounter.Creatures.Single();
             Assert.That(creature.Creature.Name, Is.EqualTo("Goblin"));
-            Assert.That(creature.Creature.Description, Is.EqualTo("Warband"));
+            Assert.That(creature.Creature.Description, Is.EqualTo("Chieftain"));
             Assert.That(creature.Quantity, Is.EqualTo(4));
             Assert.That(creature.ChallengeRating, Is.EqualTo(ChallengeRatingConstants.OneThird));
         }
@@ -607,7 +607,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
             var expectedEncounter = new Encounter
             {
-                Creatures = [new EncounterCreature { Name = "Goblin", Description = "Warband", Quantity = 4, ChallengeRating = ChallengeRatingConstants.OneThird }]
+                Creatures = [new EncounterCreature { Name = "Goblin", Description = "Chieftain", Quantity = 4, ChallengeRating = ChallengeRatingConstants.OneThird }]
             };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
@@ -622,7 +622,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             var encounter = StreamHelper.Read<Encounter>(response.Body);
             var creature = encounter.Creatures.Single();
             Assert.That(creature.Name, Is.EqualTo("Goblin"));
-            Assert.That(creature.Description, Is.EqualTo("Warband"));
+            Assert.That(creature.Description, Is.EqualTo("Chieftain"));
             Assert.That(creature.Quantity, Is.EqualTo(4));
             Assert.That(creature.ChallengeRating, Is.EqualTo(ChallengeRatingConstants.OneThird));
         }

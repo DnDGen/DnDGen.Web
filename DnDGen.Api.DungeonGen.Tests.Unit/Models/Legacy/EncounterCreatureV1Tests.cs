@@ -11,14 +11,14 @@ namespace DnDGen.Api.DungeonGen.Tests.Unit.Models.Legacy
             var encounterCreature = new EncounterCreature
             {
                 Name = "Goblin",
-                Description = "Warband",
+                Description = "Chieftain",
                 Quantity = 4,
                 ChallengeRating = ChallengeRatingConstants.OneThird,
             };
 
             var v1 = EncounterCreatureV1.From(encounterCreature);
             Assert.That(v1.Creature.Name, Is.EqualTo("Goblin"));
-            Assert.That(v1.Creature.Description, Is.EqualTo("Warband"));
+            Assert.That(v1.Creature.Description, Is.EqualTo("Chieftain"));
             Assert.That(v1.Creature.SubCreature, Is.Null);
             Assert.That(v1.Quantity, Is.EqualTo(4));
             Assert.That(v1.ChallengeRating, Is.EqualTo(ChallengeRatingConstants.OneThird));

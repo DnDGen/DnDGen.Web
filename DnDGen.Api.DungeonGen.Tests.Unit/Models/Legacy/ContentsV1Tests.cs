@@ -16,7 +16,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Unit.Models.Legacy
                 Traps = [new Trap { Name = "Pit" }],
                 Encounters =
                 [
-                    new Encounter { Creatures = [new EncounterCreature { Name = "Goblin", Description = "Warband", Quantity = 4, ChallengeRating = ChallengeRatingConstants.OneThird }] },
+                    new Encounter { Creatures = [new EncounterCreature { Name = "Goblin", Description = "Chieftain", Quantity = 4, ChallengeRating = ChallengeRatingConstants.OneThird }] },
                     new Encounter { Creatures = [new EncounterCreature { Name = "Orc", Quantity = 2, ChallengeRating = ChallengeRatingConstants.OneHalf }] },
                 ],
                 Miscellaneous = ["Stream bisects the passage"],
