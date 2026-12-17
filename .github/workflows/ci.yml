@@ -87,43 +87,48 @@ jobs:
       - name: Install smoke test tools
         run: npm install --global azurite azure-functions-core-tools@4 newman
 
-      # Started with Start-Process, so they outlive the step that starts them.
-      - name: Start Azurite
-        run: |
-          New-Item -ItemType Directory -Force -Path azurite | Out-Null
-          Start-Process -FilePath azurite.cmd -ArgumentList '--silent', '--location', 'azurite' -NoNewWindow
-
-      - name: Start the function app
-        run: |
-          Copy-Item -Path cicd/smoke-tests/local.settings.json -Destination "$env:PROJECT/local.settings.json"
-          $logFile = Join-Path $env:RUNNER_TEMP 'func-output.log'
-          $proc = Start-Process -FilePath func.cmd -ArgumentList 'start', '--port', '7071' -WorkingDirectory $env:PROJECT -RedirectStandardOutput $logFile -NoNewWindow -PassThru
-          Write-Host "Function app starting (PID: $($proc.Id))..."
-          $timeout = 90; $elapsed = 0; $ready = $false
-          do {
-            Start-Sleep -Seconds 3
-            $elapsed += 3
-            $content = if (Test-Path $logFile) { Get-Content $logFile -Raw -ErrorAction SilentlyContinue } else { '' }
-            $ready = $content -match 'Worker process started and initialized'
-          } while (-not $ready -and $elapsed -lt $timeout)
-          if (-not $ready) {
-            Get-Content $logFile -ErrorAction SilentlyContinue | Write-Host
-            $proc | Stop-Process -Force -ErrorAction SilentlyContinue
-            throw "Function app failed to start within ${timeout}s"
-          }
-          Write-Host "Function app ready after ${elapsed}s"
-
-      # Retried once, as the Azure pipeline did: the first requests to a cold function app can time out.
+      # One step: a process started with Start-Process -NoNewWindow ends with the step that starts it.
+      # The smoke tests are retried once, as the Azure pipeline did: the first requests to a cold function app can time out.
       - name: Smoke tests
         env:
           COLLECTION: cicd/smoke-tests/${{ matrix.collection }}
           RESULTS: TestResults/${{ matrix.artifact }}.smoke.xml
         run: |
-          newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host 'Smoke tests failed; retrying once.'
+          New-Item -ItemType Directory -Force -Path azurite | Out-Null
+          $azurite = Start-Process -FilePath azurite.cmd -ArgumentList '--silent', '--location', 'azurite' -NoNewWindow -PassThru
+
+          Copy-Item -Path cicd/smoke-tests/local.settings.json -Destination "$env:PROJECT/local.settings.json"
+          $logFile = Join-Path $env:RUNNER_TEMP 'func-output.log'
+          $func = Start-Process -FilePath func.cmd -ArgumentList 'start', '--port', '7071' -WorkingDirectory $env:PROJECT -RedirectStandardOutput $logFile -NoNewWindow -PassThru
+
+          try {
+            Write-Host "Function app starting (PID: $($func.Id))..."
+            $timeout = 90; $elapsed = 0; $ready = $false
+            do {
+              Start-Sleep -Seconds 3
+              $elapsed += 3
+              $content = if (Test-Path $logFile) { Get-Content $logFile -Raw -ErrorAction SilentlyContinue } else { '' }
+              $ready = $content -match 'Worker process started and initialized'
+            } while (-not $ready -and $elapsed -lt $timeout)
+            if (-not $ready) {
+              Get-Content $logFile -ErrorAction SilentlyContinue | Write-Host
+              throw "Function app failed to start within ${timeout}s"
+            }
+            Write-Host "Function app ready after ${elapsed}s"
+
             newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
-            if ($LASTEXITCODE -ne 0) { throw 'Smoke tests failed twice.' }
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host 'Smoke tests failed; retrying once.'
+              newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
+              if ($LASTEXITCODE -ne 0) {
+                Get-Content $logFile -ErrorAction SilentlyContinue | Write-Host
+                throw 'Smoke tests failed twice.'
+              }
+            }
+          }
+          finally {
+            foreach ($proc in $func, $azurite) { taskkill /T /F /PID $proc.Id | Out-Null }
+            $global:LASTEXITCODE = 0
           }
 
       - name: Upload test results
