@@ -36,7 +36,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheDungeonViewModel()
+        public async Task Run_AnyRequest_ReturnsDungeonViewModel()
         {
             var request = requestHelper.BuildRequest();
 

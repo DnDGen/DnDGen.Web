@@ -15,7 +15,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsEnvironments()
+        public void Environments_NewModel_ContainsEveryEnvironment()
         {
             Assert.That(model.Environments, Is.EquivalentTo(new[]
             {
@@ -32,7 +32,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsTemperatures()
+        public void Temperatures_NewModel_ContainsEveryTemperature()
         {
             Assert.That(model.Temperatures, Is.EquivalentTo(new[]
             {
@@ -43,7 +43,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsTimesOfDay()
+        public void TimesOfDay_NewModel_ContainsEveryTimeOfDay()
         {
             Assert.That(model.TimesOfDay, Is.EquivalentTo(new[]
             {
@@ -53,7 +53,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsCreatureTypes()
+        public void CreatureTypes_NewModel_ContainsEveryCreatureType()
         {
             Assert.That(model.CreatureTypes, Is.EquivalentTo(new[]
             {
@@ -76,7 +76,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelHasDefaults()
+        public void Defaults_NewModel_AreTheDefaultSpecifications()
         {
             Assert.That(model.Defaults, Is.Not.Null);
             Assert.That(model.Defaults.Temperature, Is.EqualTo(EnvironmentConstants.Temperatures.Temperate));

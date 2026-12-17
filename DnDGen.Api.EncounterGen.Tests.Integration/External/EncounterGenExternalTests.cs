@@ -5,19 +5,19 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
 {
     internal class EncounterGenExternalTests : IntegrationTests
     {
-        private IEncounterValidator encounterVerifier;
+        private IEncounterValidator encounterValidator;
 
         [SetUp]
         public void Setup()
         {
-            encounterVerifier = GetDependency<IEncounterValidator>();
+            encounterValidator = GetDependency<IEncounterValidator>();
         }
 
         [TestCase(EnvironmentConstants.Plains,
             EnvironmentConstants.Temperatures.Temperate,
             EnvironmentConstants.TimesOfDay.Day,
             1, false, false)]
-        public void ValidEncounterExists_ReturnsTrue(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
+        public void ValidEncounterExists_ValidSpecifications_ReturnsTrue(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
         {
             var specifications = new EncounterSpecifications
             {
@@ -29,7 +29,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
                 AllowUnderground = allowUnderground
             };
 
-            var valid = encounterVerifier.ValidEncounterExists(specifications);
+            var valid = encounterValidator.ValidEncounterExists(specifications);
             Assert.That(valid, Is.True);
         }
 
@@ -37,7 +37,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
             EnvironmentConstants.Temperatures.Temperate,
             EnvironmentConstants.TimesOfDay.Day,
             1, false, false)]
-        public void EncounterSpecifications_Description(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
+        public void Summary_NoCreatureTypeFilters_DescribesSpecifications(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
         {
             var specifications = new EncounterSpecifications
             {

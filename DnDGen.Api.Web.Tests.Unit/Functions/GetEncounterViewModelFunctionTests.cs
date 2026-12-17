@@ -36,7 +36,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterViewModel()
+        public async Task Run_AnyRequest_ReturnsEncounterViewModel()
         {
             var request = requestHelper.BuildRequest();
 

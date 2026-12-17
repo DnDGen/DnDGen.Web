@@ -43,7 +43,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity(bool validity)
+        public async Task Run_ValidSpecifications_ReturnsEncounterValidity(bool validity)
         {
             mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
@@ -64,7 +64,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_AllowAquatic(bool validity)
+        public async Task Run_AllowAquatic_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
@@ -89,7 +89,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_AllowUnderground(bool validity)
+        public async Task Run_AllowUnderground_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
@@ -114,7 +114,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_CreatureTypeFilters(bool validity)
+        public async Task Run_CreatureTypeFilter_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
@@ -139,7 +139,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_MultipleCreatureTypeFilters(bool validity)
+        public async Task Run_MultipleCreatureTypeFilters_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
@@ -165,7 +165,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_AllParameters(bool validity)
+        public async Task Run_AllParameters_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
@@ -192,7 +192,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterValidity_WhenTemperatureInvalid()
+        public async Task Run_InvalidTemperature_ReturnsInvalid()
         {
             var request = requestHelper.BuildRequest();
 
@@ -207,7 +207,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterValidity_WhenEnvironmentInvalid()
+        public async Task Run_InvalidEnvironment_ReturnsInvalid()
         {
             var request = requestHelper.BuildRequest();
 
@@ -222,7 +222,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterValidity_WhenTimeOfDayInvalid()
+        public async Task Run_InvalidTimeOfDay_ReturnsInvalid()
         {
             var request = requestHelper.BuildRequest();
 
@@ -238,7 +238,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(EncounterSpecifications.MinimumLevel - 1)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
-        public async Task Run_ReturnsTheEncounterValidity_WhenLevelInvalid(int badLevel)
+        public async Task Run_InvalidLevel_ReturnsInvalid(int badLevel)
         {
             var request = requestHelper.BuildRequest();
 

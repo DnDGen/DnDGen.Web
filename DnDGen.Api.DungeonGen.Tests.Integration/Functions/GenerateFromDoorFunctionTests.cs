@@ -23,7 +23,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_BaselineUsecase()
+        public async Task Run_ValidSpecifications_ReturnsAreas()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -60,7 +60,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(2)]
         [TestCase(10)]
         [TestCase(100)]
-        public async Task Run_ReturnsAreas_DungeonLevel(int level)
+        public async Task Run_AnyDungeonLevel_ReturnsAreas(int level)
         {
             var url = GetUrl(dungeonLevel: level, partyLevel: 5);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -78,7 +78,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(EnvironmentConstants.Temperatures.Cold)]
         [TestCase(EnvironmentConstants.Temperatures.Temperate)]
         [TestCase(EnvironmentConstants.Temperatures.Warm)]
-        public async Task Run_ReturnsAreas_Temperature(string temperature)
+        public async Task Run_ValidTemperature_ReturnsAreas(string temperature)
         {
             var url = GetUrl(temperature: temperature);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -95,7 +95,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsBadRequest_Temperature(string temperature)
+        public async Task Run_InvalidTemperature_ReturnsBadRequest(string temperature)
         {
             var url = GetUrl(temperature: temperature);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -117,7 +117,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(EnvironmentConstants.Mountain)]
         [TestCase(EnvironmentConstants.Plains)]
         [TestCase(EnvironmentConstants.Underground)]
-        public async Task Run_ReturnsAreas_Environment(string environment)
+        public async Task Run_ValidEnvironment_ReturnsAreas(string environment)
         {
             var url = GetUrl(environment: environment);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -134,7 +134,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsBadRequest_Environment(string environment)
+        public async Task Run_InvalidEnvironment_ReturnsBadRequest(string environment)
         {
             var url = GetUrl(environment: environment);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -150,7 +150,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(EnvironmentConstants.TimesOfDay.Day)]
         [TestCase(EnvironmentConstants.TimesOfDay.Night)]
-        public async Task Run_ReturnsAreas_TimeOfDay(string timeOfDay)
+        public async Task Run_ValidTimeOfDay_ReturnsAreas(string timeOfDay)
         {
             var url = GetUrl(timeOfDay: timeOfDay);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -167,7 +167,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsBadRequest_TimeOfDay(string timeOfDay)
+        public async Task Run_InvalidTimeOfDay_ReturnsBadRequest(string timeOfDay)
         {
             var url = GetUrl(timeOfDay: timeOfDay);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -210,7 +210,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(27)]
         [TestCase(28)]
         [TestCase(29)]
-        public async Task Run_ReturnsAreas_PartyLevel(int level)
+        public async Task Run_ValidPartyLevel_ReturnsAreas(int level)
         {
             var url = GetUrl(partyLevel: level);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -228,7 +228,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(0)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
         [TestCase(EncounterSpecifications.MaximumLevel + 2)]
-        public async Task Run_ReturnsBadRequest_PartyLevel(int level)
+        public async Task Run_InvalidPartyLevel_ReturnsBadRequest(int level)
         {
             var url = GetUrl(partyLevel: level);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -243,7 +243,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_AllowAquatic_Default()
+        public async Task Run_NoAllowAquatic_ReturnsAreas()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -260,7 +260,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsAreas_AllowAquatic(bool allowAquatic)
+        public async Task Run_AllowAquatic_ReturnsAreas(bool allowAquatic)
         {
             var url = GetUrl(query: $"allowAquatic={allowAquatic}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -277,7 +277,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsAreas_AllowAquatic_InvalidValue(string allowAquatic)
+        public async Task Run_InvalidAllowAquatic_ReturnsAreas(string allowAquatic)
         {
             var url = GetUrl(query: $"allowAquatic={allowAquatic}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -293,7 +293,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_AllowUnderground_Default()
+        public async Task Run_NoAllowUnderground_ReturnsAreas()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -310,7 +310,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsAreas_AllowUnderground(bool allowUnderground)
+        public async Task Run_AllowUnderground_ReturnsAreas(bool allowUnderground)
         {
             var url = GetUrl(query: $"allowUnderground={allowUnderground}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -327,7 +327,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsAreas_AllowUnderground_InvalidValue(string allowUnderground)
+        public async Task Run_InvalidAllowUnderground_ReturnsAreas(string allowUnderground)
         {
             var url = GetUrl(query: $"allowUnderground={allowUnderground}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -343,7 +343,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters_Default()
+        public async Task Run_NoCreatureTypeFilters_ReturnsAreas()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -373,7 +373,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
         [TestCase(EncounterCreatureConstants.Types.Undead)]
         [TestCase(EncounterCreatureConstants.Types.Vermin)]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
+        public async Task Run_CreatureTypeFilter_ReturnsAreas(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -405,7 +405,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
         [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
         [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
-        public async Task Run_ReturnsBadRequest_CreatureTypeFilters(string creatureType, string environment, int level)
+        public async Task Run_CreatureTypeFilterWithNoValidEncounter_ReturnsBadRequest(string creatureType, string environment, int level)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -420,7 +420,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters_Multiple()
+        public async Task Run_MultipleCreatureTypeFilters_ReturnsAreas()
         {
             var url = GetUrl(query: $"creatureTypeFilters=humanoid&creatureTypeFilters=animal");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -437,7 +437,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters_InvalidValue(string creatureType)
+        public async Task Run_InvalidCreatureTypeFilter_ReturnsAreas(string creatureType)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -453,7 +453,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task BUG_JsonIsSerializedCorrectly()
+        public async Task BUG_Run_ValidSpecifications_WritesCamelCaseJson()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -470,7 +470,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         //INFO: This failure happened in a post-deployment test. However, after repeating 1M times, I could not reproduce it
         [Test]
         //[Repeat(1_000_000)]
-        public async Task BUG_Run_ReturnsAreas_Mountain_UnexpectedTokenT()
+        public async Task BUG_Run_MountainEnvironment_ReturnsAreas()
         {
             var url = GetUrl(environment: EnvironmentConstants.Mountain);
             var request = RequestHelper.BuildRequest(url, serviceProvider);

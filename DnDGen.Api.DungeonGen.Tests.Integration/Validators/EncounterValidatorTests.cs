@@ -7,7 +7,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
     internal class EncounterValidatorTests : IntegrationTests
     {
         [Test]
-        public void GetSpecifications_ReturnsValidEncounterSpec()
+        public void GetSpecifications_NoOptions_ReturnsValidSpecifications()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -40,7 +40,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsValid_AllowAquatic_Default()
+        public void GetSpecifications_NoAllowAquatic_ReturnsValidSpecifications()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -57,7 +57,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
 
         [TestCase(true)]
         [TestCase(false)]
-        public void GetSpecifications_ReturnsValid_AllowAquatic(bool allowAquatic)
+        public void GetSpecifications_AllowAquatic_ReturnsValidSpecifications(bool allowAquatic)
         {
             var url = GetUrl(query: $"allowAquatic={allowAquatic}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -74,7 +74,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public void GetSpecifications_ReturnsInvalid_AllowAquatic(string allowAquatic)
+        public void GetSpecifications_InvalidAllowAquatic_ReturnsValidSpecifications(string allowAquatic)
         {
             var url = GetUrl(query: $"allowAquatic={allowAquatic}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -90,7 +90,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsValid_AllowUnderground_Default()
+        public void GetSpecifications_NoAllowUnderground_ReturnsValidSpecifications()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -107,7 +107,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
 
         [TestCase(true)]
         [TestCase(false)]
-        public void GetSpecifications_ReturnsValid_AllowUnderground(bool allowUnderground)
+        public void GetSpecifications_AllowUnderground_ReturnsValidSpecifications(bool allowUnderground)
         {
             var url = GetUrl(query: $"allowUnderground={allowUnderground}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
@@ -124,7 +124,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public void GetSpecifications_ReturnsInvalid_AllowUnderground(string allowUnderground)
+        public void GetSpecifications_InvalidAllowUnderground_ReturnsValidSpecifications(string allowUnderground)
         {
             var url = GetUrl(query: $"allowUnderground={allowUnderground}");
             var request = RequestHelper.BuildRequest(url, serviceProvider);

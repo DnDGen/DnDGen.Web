@@ -17,7 +17,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec()
+        public void GetSpecifications_NoOptions_ReturnsSpecifications()
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -49,7 +49,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         [TestCase("WARM", EnvironmentConstants.Temperatures.Warm)]
         [TestCase("", "")]
         [TestCase("invalid", "")]
-        public void GetSpecifications_ReturnsEncounterSpec_Temperature(string input, string expected)
+        public void GetSpecifications_Temperature_ReturnsMatchingTemperature(string input, string expected)
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -89,7 +89,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         [TestCase("UNDERGROUND", EnvironmentConstants.Underground)]
         [TestCase("", "")]
         [TestCase("invalid", "")]
-        public void GetSpecifications_ReturnsEncounterSpec_Environment(string input, string expected)
+        public void GetSpecifications_Environment_ReturnsMatchingEnvironment(string input, string expected)
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -111,7 +111,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         [TestCase("NIGHT", EnvironmentConstants.TimesOfDay.Night)]
         [TestCase("", "")]
         [TestCase("invalid", "")]
-        public void GetSpecifications_ReturnsEncounterSpec_TimeOfDay(string input, string expected)
+        public void GetSpecifications_TimeOfDay_ReturnsMatchingTimeOfDay(string input, string expected)
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -158,7 +158,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         [TestCase(28)]
         [TestCase(29)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
-        public void GetSpecifications_ReturnsEncounterSpec_TimeOfDay(int input)
+        public void GetSpecifications_Level_ReturnsLevel(int input)
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -173,7 +173,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_AllowAquatic_Default()
+        public void GetSpecifications_NoAllowAquatic_DoesNotAllowAquatic()
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -188,7 +188,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_AllowAquatic()
+        public void GetSpecifications_AllowAquaticTrue_AllowsAquatic()
         {
             var query = new NameValueCollection
             {
@@ -207,7 +207,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_DoNotAllowAquatic()
+        public void GetSpecifications_AllowAquaticFalse_DoesNotAllowAquatic()
         {
             var query = new NameValueCollection
             {
@@ -227,7 +227,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public void GetSpecifications_ReturnsInvalidEncounterSpec_AllowAquatic(string allowAquatic)
+        public void GetSpecifications_InvalidAllowAquatic_DoesNotAllowAquatic(string allowAquatic)
         {
             var query = new NameValueCollection
             {
@@ -246,7 +246,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_AllowUnderground_Default()
+        public void GetSpecifications_NoAllowUnderground_DoesNotAllowUnderground()
         {
             var request = requestHelper.BuildRequest();
             var spec = EncounterValidator.GetSpecifications(
@@ -261,7 +261,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_AllowUnderground()
+        public void GetSpecifications_AllowUndergroundTrue_AllowsUnderground()
         {
             var query = new NameValueCollection
             {
@@ -280,7 +280,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_DoNotAllowUnderground()
+        public void GetSpecifications_AllowUndergroundFalse_DoesNotAllowUnderground()
         {
             var query = new NameValueCollection
             {
@@ -300,7 +300,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public void GetSpecifications_ReturnsInvalidEncounterSpec_AllowUnderground(string allowUnderground)
+        public void GetSpecifications_InvalidAllowUnderground_DoesNotAllowUnderground(string allowUnderground)
         {
             var query = new NameValueCollection
             {
@@ -363,7 +363,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         [TestCase(EncounterCreatureConstants.Types.Vermin, EncounterCreatureConstants.Types.Vermin)]
         [TestCase("vermin", EncounterCreatureConstants.Types.Vermin)]
         [TestCase("VERMIN", EncounterCreatureConstants.Types.Vermin)]
-        public void GetSpecifications_ReturnsEncounterSpec_CreatureTypeFilter_Valid(string input, string expected)
+        public void GetSpecifications_CreatureTypeFilter_ReturnsMatchingFilter(string input, string expected)
         {
             var query = new NameValueCollection
             {
@@ -383,7 +383,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
 
         [TestCase("")]
         [TestCase("invalid")]
-        public void GetSpecifications_ReturnsEncounterSpec_CreatureTypeFilter_Invalid(string input)
+        public void GetSpecifications_InvalidCreatureTypeFilter_ReturnsNoFilters(string input)
         {
             var query = new NameValueCollection
             {
@@ -402,7 +402,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         }
 
         [Test]
-        public void GetSpecifications_ReturnsEncounterSpec_MultipleCreatureTypeFilters()
+        public void GetSpecifications_MultipleCreatureTypeFilters_ReturnsEachFilter()
         {
             var query = new NameValueCollection
             {

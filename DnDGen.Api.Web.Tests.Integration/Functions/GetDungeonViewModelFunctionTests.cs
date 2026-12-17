@@ -20,7 +20,7 @@ namespace DnDGen.Api.Web.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsDungeonViewModel()
+        public async Task Run_AnyRequest_ReturnsDungeonViewModel()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);

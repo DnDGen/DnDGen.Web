@@ -48,7 +48,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounter()
+        public async Task Run_ValidSpecifications_ReturnsEncounter()
         {
             mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
@@ -74,7 +74,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid()
+        public async Task Run_NoValidEncounter_ReturnsBadRequest()
         {
             mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
@@ -94,7 +94,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounter_AllowAquatic()
+        public async Task Run_AllowAquatic_ReturnsEncounter()
         {
             var query = new NameValueCollection
             {
@@ -124,7 +124,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid_AllowAquatic()
+        public async Task Run_AllowAquaticWithNoValidEncounter_ReturnsBadRequest()
         {
             var query = new NameValueCollection
             {
@@ -148,7 +148,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounter_AllowUnderground()
+        public async Task Run_AllowUnderground_ReturnsEncounter()
         {
             var query = new NameValueCollection
             {
@@ -178,7 +178,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid_AllowUnderground()
+        public async Task Run_AllowUndergroundWithNoValidEncounter_ReturnsBadRequest()
         {
             var query = new NameValueCollection
             {
@@ -202,7 +202,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounter_CreatureTypeFilters()
+        public async Task Run_CreatureTypeFilter_ReturnsEncounter()
         {
             var query = new NameValueCollection
             {
@@ -232,7 +232,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid_CreatureTypeFilters()
+        public async Task Run_CreatureTypeFilterWithNoValidEncounter_ReturnsBadRequest()
         {
             var query = new NameValueCollection
             {
@@ -256,7 +256,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounter_MultipleCreatureTypeFilters()
+        public async Task Run_MultipleCreatureTypeFilters_ReturnsEncounter()
         {
             var query = new NameValueCollection
             {
@@ -287,7 +287,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid_MultipleCreatureTypeFilters()
+        public async Task Run_MultipleCreatureTypeFiltersWithNoValidEncounter_ReturnsBadRequest()
         {
             var query = new NameValueCollection
             {
@@ -312,7 +312,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounter_AllParameters()
+        public async Task Run_AllParameters_ReturnsEncounter()
         {
             var query = new NameValueCollection
             {
@@ -345,7 +345,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid_AllParameters()
+        public async Task Run_AllParametersWithNoValidEncounter_ReturnsBadRequest()
         {
             var query = new NameValueCollection
             {
@@ -372,7 +372,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenTemperatureInvalid()
+        public async Task Run_InvalidTemperature_ReturnsBadRequest()
         {
             var request = requestHelper.BuildRequest();
 
@@ -387,7 +387,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenEnvironmentInvalid()
+        public async Task Run_InvalidEnvironment_ReturnsBadRequest()
         {
             var request = requestHelper.BuildRequest();
 
@@ -402,7 +402,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsBadRequest_WhenTimeOfDayInvalid()
+        public async Task Run_InvalidTimeOfDay_ReturnsBadRequest()
         {
             var request = requestHelper.BuildRequest();
 
@@ -418,7 +418,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(EncounterSpecifications.MinimumLevel - 1)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
-        public async Task Run_ReturnsBadRequest_WhenLevelInvalid(int badLevel)
+        public async Task Run_InvalidLevel_ReturnsBadRequest(int badLevel)
         {
             var request = requestHelper.BuildRequest();
 
@@ -433,7 +433,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsEncounter_SortsCharacterSkills()
+        public async Task Run_EncounterWithCharacters_SortsCharacterSkills()
         {
             mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
@@ -489,7 +489,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task BUG_GenerateEncounter_WithWeaponV1()
+        public async Task BUG_Run_CharacterWithWeapon_ReturnsWeaponDamageSummary()
         {
             mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
