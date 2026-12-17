@@ -119,10 +119,10 @@ jobs:
           COLLECTION: cicd/smoke-tests/${{ matrix.collection }}
           RESULTS: TestResults/${{ matrix.artifact }}.smoke.xml
         run: |
-          newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters cli,junit --reporter-junit-export $env:RESULTS
+          newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
           if ($LASTEXITCODE -ne 0) {
             Write-Host 'Smoke tests failed; retrying once.'
-            newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters cli,junit --reporter-junit-export $env:RESULTS
+            newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
             if ($LASTEXITCODE -ne 0) { throw 'Smoke tests failed twice.' }
           }
 
