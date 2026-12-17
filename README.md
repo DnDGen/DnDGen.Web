@@ -3,7 +3,7 @@ DnDGen.Web
 
 This is the website through which people can use the dice roller (RollGen), the equipment generator (TreasureGen), the creature generator (CreatureGen), the character generator (CharacterGen), the encounter generator (EncounterGen), and the dungeon generator (DungeonGen).
 
-[![Build Status](https://dev.azure.com/dndgen/DnDGen/_apis/build/status%2FDnDGen.Web%20-%20Build?branchName=main)](https://dev.azure.com/dndgen/DnDGen/_build/latest?definitionId=7&branchName=main) [![Theme Song](https://img.shields.io/badge/theme_song-Suno-ff69b4)](https://suno.com/s/ragoh4wenmvNWsgv)
+[![Build Status](https://github.com/DnDGen/DnDGen.Web/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/DnDGen/DnDGen.Web/actions/workflows/release.yml?query=branch%3Amain) [![Theme Song](https://img.shields.io/badge/theme_song-Suno-ff69b4)](https://suno.com/s/ragoh4wenmvNWsgv)
 
 ## Website
 
