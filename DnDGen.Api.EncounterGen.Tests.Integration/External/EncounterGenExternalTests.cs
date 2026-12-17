@@ -37,7 +37,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
             EnvironmentConstants.Temperatures.Temperate,
             EnvironmentConstants.TimesOfDay.Day,
             1, false, false)]
-        public void Summary_NoCreatureTypeFilters_DescribesSpecifications(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
+        public void Summary_NoCreatureTypeFilters_SummarizesSpecifications(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
         {
             var specifications = new EncounterSpecifications
             {
