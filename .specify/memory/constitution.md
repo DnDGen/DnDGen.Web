@@ -43,10 +43,13 @@ to each API independently, with the reason stated in the pull request.
   website in parallel, for pull requests (`build.yml`) and releases (`release.yml`). `release.yml`
   then deploys each API and the website to Azure, smoke-tests them there, rolls back any that fail
   to the latest GitHub release, and creates the new release with every deployed package attached.
-  An API's v1 routes keep their response shape when a DnDGen library's model changes; a breaking
-  change is a new version of the route.
+- **API versioning**: Each API is versioned by semantic versioning, with its major version in the
+  route (`v1/...`, `v2/...`). Any breaking change to an API's endpoints, inputs, or outputs is a new
+  major version on new routes, including one that comes from a DnDGen library's model changing.
+  Every earlier version keeps working as it did: where a library's model changed, the earlier
+  version returns a copy of the model it was released with.
 - **README as contract**: Documents the live website (DnDGen.com) and each of the seven public
-  APIs: their base URL, Swagger UI link, and a summary of their V1 and V2 HTTP routes (method,
+  APIs: their base URL, Swagger UI link, and a summary of each version's HTTP routes (method,
   path, parameters, return value). Swagger UI is the authoritative per-API reference; the README's
   route tables are a quick reference kept in step with the code. The theme song is in
   `docs/theme-song`. README tests live in `DnDGen.Web.Tests.Integration` and verify the theme song
