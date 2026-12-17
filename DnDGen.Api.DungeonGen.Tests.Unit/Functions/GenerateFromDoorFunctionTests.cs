@@ -118,6 +118,33 @@ namespace DnDGen.Api.DungeonGen.Tests.Unit.Functions
         }
 
         [Test]
+        public async Task RunV1_PoolWithoutEncounter_ReturnsPoolWithoutEncounter()
+        {
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day")))
+                .Returns(true);
+
+            var expectedArea = new Area { Type = "my area" };
+            expectedArea.Contents.Pool = new Pool { MagicPower = "Talking pool" };
+            mockDungeonGenerator
+                .Setup(v => v.GenerateFromDoor(9266, It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day")))
+                .Returns([expectedArea]);
+
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV1(request, 9266, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            var pool = areas.Single().Contents.Pool;
+            Assert.That(pool, Is.Not.Null);
+            Assert.That(pool!.MagicPower, Is.EqualTo("Talking pool"));
+            Assert.That(pool.Encounter, Is.Null);
+        }
+
+        [Test]
         public async Task RunV1_NoValidEncounter_ReturnsBadRequest()
         {
             mockEncounterValidator
@@ -750,6 +777,33 @@ namespace DnDGen.Api.DungeonGen.Tests.Unit.Functions
             Assert.That(roomCreature.Quantity, Is.EqualTo(4));
             Assert.That(poolCreature.Name, Is.EqualTo("Crocodile"));
             Assert.That(poolCreature.Quantity, Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task RunV2_PoolWithoutEncounter_ReturnsPoolWithoutEncounter()
+        {
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day")))
+                .Returns(true);
+
+            var expectedArea = new Area { Type = "my area" };
+            expectedArea.Contents.Pool = new Pool { MagicPower = "Talking pool" };
+            mockDungeonGenerator
+                .Setup(v => v.GenerateFromDoor(9266, It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day")))
+                .Returns([expectedArea]);
+
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV2(request, 9266, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            var areas = StreamHelper.Read<Area[]>(response.Body);
+            var pool = areas.Single().Contents.Pool;
+            Assert.That(pool, Is.Not.Null);
+            Assert.That(pool!.MagicPower, Is.EqualTo("Talking pool"));
+            Assert.That(pool.Encounter, Is.Null);
         }
 
         [Test]
