@@ -16,13 +16,13 @@ namespace DnDGen.Api.DungeonGen.Functions
     public class GenerateFromHallFunction
     {
         private readonly ILogger _logger;
-        private readonly IEncounterVerifier _verifier;
+        private readonly IEncounterValidator _validator;
         private readonly IDungeonGenerator _generator;
 
         public GenerateFromHallFunction(ILoggerFactory loggerFactory, IDependencyFactory dependencyFactory)
         {
             _logger = loggerFactory.CreateLogger<GenerateFromHallFunction>();
-            _verifier = dependencyFactory.Get<IEncounterVerifier>();
+            _validator = dependencyFactory.Get<IEncounterValidator>();
             _generator = dependencyFactory.Get<IDungeonGenerator>();
         }
 
@@ -44,7 +44,7 @@ namespace DnDGen.Api.DungeonGen.Functions
             In = ParameterLocation.Path,
             Required = true,
             Type = typeof(int),
-            Description = "The level of the party in the dungeon. Valid values: 1 <= L <= 30")]
+            Description = "The level of the party in the dungeon. Valid values: 1 <= L <= 29")]
         [OpenApiParameter(name: "temperature",
             In = ParameterLocation.Path,
             Required = true,
@@ -81,17 +81,17 @@ namespace DnDGen.Api.DungeonGen.Functions
             var spec = EncounterValidator.GetSpecifications(req, temperature, environment, timeOfDay, partyLevel);
             if (!spec.IsValid())
             {
-                _logger.LogError($"Parameters are not a valid combination. Valid specification: {spec.Description}");
+                _logger.LogError($"Parameters are not a valid combination. Valid specification: {spec.Summary}");
 
                 var invalidResponse = req.CreateResponse(HttpStatusCode.BadRequest);
                 return invalidResponse;
             }
 
-            var compatible = _verifier.ValidEncounterExists(spec);
+            var compatible = _validator.ValidEncounterExists(spec);
             _logger.LogInformation($"Encounter Validity: {compatible}");
             if (!compatible)
             {
-                _logger.LogError($"There are no valid encounters for the given specification: {spec.Description}");
+                _logger.LogError($"There are no valid encounters for the given specification: {spec.Summary}");
 
                 var invalidResponse = req.CreateResponse(HttpStatusCode.BadRequest);
                 return invalidResponse;

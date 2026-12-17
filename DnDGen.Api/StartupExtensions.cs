@@ -12,7 +12,8 @@ namespace DnDGen.Api
 {
     public static class StartupExtensions
     {
-        public static void ConfigureDndgenServices(this IServiceCollection services)
+        /// <param name="converters">Converters an API needs to keep its response contract, such as a v1 shape over a newer library model</param>
+        public static void ConfigureDndgenServices(this IServiceCollection services, params JsonConverter[] converters)
         {
             var openTelemetry = services.AddOpenTelemetry()
                 .UseFunctionsWorkerDefaults();
@@ -30,6 +31,9 @@ namespace DnDGen.Api
                     }
                 };
                 settings.NullValueHandling = NullValueHandling.Ignore;
+
+                foreach (var converter in converters)
+                    settings.Converters.Add(converter);
 
                 workerOptions.Serializer = new NewtonsoftJsonObjectSerializer(settings);
             });

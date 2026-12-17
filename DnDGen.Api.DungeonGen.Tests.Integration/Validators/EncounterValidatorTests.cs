@@ -21,7 +21,7 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Validators
             Assert.That(spec.IsValid(), Is.True);
             Assert.That(spec.CreatureTypeFilters, Is.Not.Null.And.Empty);
             Assert.That(spec.CreatureTypeFilters.Any(), Is.False);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         private string GetUrl(

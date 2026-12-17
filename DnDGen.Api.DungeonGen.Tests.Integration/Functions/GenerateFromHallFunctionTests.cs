@@ -210,7 +210,6 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(27)]
         [TestCase(28)]
         [TestCase(29)]
-        [TestCase(EncounterSpecifications.MaximumLevel, Ignore = "There are no actual encounters with average level of 30")]
         public async Task Run_ReturnsAreas_PartyLevel(int level)
         {
             var url = GetUrl(partyLevel: level);
@@ -227,7 +226,6 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [TestCase(0)]
-        [TestCase(EncounterSpecifications.MaximumLevel)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
         public async Task Run_ReturnsBadRequest_PartyLevel(int level)
         {
@@ -359,21 +357,21 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Animal)]
-        [TestCase(CreatureDataConstants.Types.Construct)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
-        [TestCase(CreatureDataConstants.Types.Elemental)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
-        [TestCase(CreatureDataConstants.Types.Humanoid)]
-        [TestCase(CreatureDataConstants.Types.MagicalBeast)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
-        [TestCase(CreatureDataConstants.Types.Outsider)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
-        [TestCase(CreatureDataConstants.Types.Undead)]
-        [TestCase(CreatureDataConstants.Types.Vermin)]
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Animal)]
+        [TestCase(EncounterCreatureConstants.Types.Construct)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Elemental)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase(EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Outsider)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
+        [TestCase(EncounterCreatureConstants.Types.Undead)]
+        [TestCase(EncounterCreatureConstants.Types.Vermin)]
         public async Task Run_ReturnsAreas_CreatureTypeFilters(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
@@ -389,23 +387,23 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
         public async Task Run_ReturnsBadRequest_CreatureTypeFilters(string creatureType, string environment, int level)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");

@@ -182,7 +182,6 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
         [TestCase(27)]
         [TestCase(28)]
         [TestCase(29)]
-        [TestCase(EncounterSpecifications.MaximumLevel, Ignore = "There are no actual encounters with average level of 30")]
         public async Task Run_ReturnsValid_Level(int level)
         {
             var url = GetUrl(level: level);
@@ -198,7 +197,6 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
         }
 
         [TestCase(0)]
-        [TestCase(EncounterSpecifications.MaximumLevel)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
         public async Task Run_ReturnsInvalid_Level(int level)
         {
@@ -323,21 +321,21 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
             Assert.That(body, Is.True);
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Animal)]
-        [TestCase(CreatureDataConstants.Types.Construct)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
-        [TestCase(CreatureDataConstants.Types.Elemental)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
-        [TestCase(CreatureDataConstants.Types.Humanoid)]
-        [TestCase(CreatureDataConstants.Types.MagicalBeast)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
-        [TestCase(CreatureDataConstants.Types.Outsider)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
-        [TestCase(CreatureDataConstants.Types.Undead)]
-        [TestCase(CreatureDataConstants.Types.Vermin)]
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Animal)]
+        [TestCase(EncounterCreatureConstants.Types.Construct)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Elemental)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase(EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Outsider)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
+        [TestCase(EncounterCreatureConstants.Types.Undead)]
+        [TestCase(EncounterCreatureConstants.Types.Vermin)]
         public async Task Run_ReturnsValid_CreatureTypeFilters(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
@@ -352,23 +350,23 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
             Assert.That(body, Is.True);
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
         public async Task Run_ReturnsInvalid_CreatureTypeFilters(string creatureType, string environment, int level)
         {
             var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
@@ -417,34 +415,34 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
         [TestCase(true, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Aberration)]
+            EncounterCreatureConstants.Types.Aberration)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Aberration, CreatureDataConstants.Types.Vermin)]
+            EncounterCreatureConstants.Types.Aberration, EncounterCreatureConstants.Types.Vermin)]
         [TestCase(true, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Animal)]
+            EncounterCreatureConstants.Types.Animal)]
         [TestCase(true, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Construct)]
+            EncounterCreatureConstants.Types.Construct)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Dragon)]
+            EncounterCreatureConstants.Types.Dragon)]
         [TestCase(true, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Elemental)]
+            EncounterCreatureConstants.Types.Elemental)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Fey)]
+            EncounterCreatureConstants.Types.Fey)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Giant)]
+            EncounterCreatureConstants.Types.Giant)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Humanoid)]
+            EncounterCreatureConstants.Types.Humanoid)]
         [TestCase(true, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.MagicalBeast)]
+            EncounterCreatureConstants.Types.MagicalBeast)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.MonstrousHumanoid)]
+            EncounterCreatureConstants.Types.MonstrousHumanoid)]
         [TestCase(false, EnvironmentConstants.Aquatic, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Plant)]
+            EncounterCreatureConstants.Types.Plant)]
         [TestCase(true, EnvironmentConstants.Aquatic, 2, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Aquatic, 10, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Aquatic, 20, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(false, EnvironmentConstants.Aquatic, 20, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Vermin, CreatureDataConstants.Types.Animal, CreatureDataConstants.Types.Ooze)]
+            EncounterCreatureConstants.Types.Vermin, EncounterCreatureConstants.Types.Animal, EncounterCreatureConstants.Types.Ooze)]
         [TestCase(true, EnvironmentConstants.Civilized, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Civilized, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Desert, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
@@ -452,48 +450,48 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, true, true)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, true, true)]
         [TestCase(false, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Aberration)]
+            EncounterCreatureConstants.Types.Aberration)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Animal)]
+            EncounterCreatureConstants.Types.Animal)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Construct)]
+            EncounterCreatureConstants.Types.Construct)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Dragon)]
+            EncounterCreatureConstants.Types.Dragon)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Elemental)]
+            EncounterCreatureConstants.Types.Elemental)]
         [TestCase(false, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Fey)]
+            EncounterCreatureConstants.Types.Fey)]
         [TestCase(false, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Giant)]
+            EncounterCreatureConstants.Types.Giant)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Humanoid)]
+            EncounterCreatureConstants.Types.Humanoid)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.MagicalBeast)]
+            EncounterCreatureConstants.Types.MagicalBeast)]
         [TestCase(false, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.MonstrousHumanoid)]
+            EncounterCreatureConstants.Types.MonstrousHumanoid)]
         [TestCase(false, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Ooze)]
+            EncounterCreatureConstants.Types.Ooze)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Outsider)]
+            EncounterCreatureConstants.Types.Outsider)]
         [TestCase(false, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Plant)]
+            EncounterCreatureConstants.Types.Plant)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Undead)]
+            EncounterCreatureConstants.Types.Undead)]
         [TestCase(true, EnvironmentConstants.Forest, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Vermin)]
+            EncounterCreatureConstants.Types.Vermin)]
         [TestCase(true, EnvironmentConstants.Forest, 2, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.MonstrousHumanoid)]
+            EncounterCreatureConstants.Types.MonstrousHumanoid)]
         [TestCase(true, EnvironmentConstants.Forest, 3, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Fey)]
+            EncounterCreatureConstants.Types.Fey)]
         [TestCase(true, EnvironmentConstants.Forest, 3, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Plant)]
+            EncounterCreatureConstants.Types.Plant)]
         [TestCase(true, EnvironmentConstants.Hills, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Hills, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Hills, 7, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Giant)]
+            EncounterCreatureConstants.Types.Giant)]
         [TestCase(true, EnvironmentConstants.Marsh, 10, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(false, EnvironmentConstants.Marsh, 10, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Ooze)]
+            EncounterCreatureConstants.Types.Ooze)]
         [TestCase(true, EnvironmentConstants.Mountain, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Mountain, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Plains, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
@@ -501,9 +499,9 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.Functions
         [TestCase(true, EnvironmentConstants.Underground, 1, EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Underground, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false)]
         [TestCase(true, EnvironmentConstants.Underground, 7, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Aberration)]
+            EncounterCreatureConstants.Types.Aberration)]
         [TestCase(true, EnvironmentConstants.Underground, 7, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.TimesOfDay.Day, false, false,
-            CreatureDataConstants.Types.Ooze)]
+            EncounterCreatureConstants.Types.Ooze)]
         public async Task BUG_EncounterValidatesWithoutError(bool valid,
             string environment,
             int level,

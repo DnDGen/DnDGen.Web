@@ -35,7 +35,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
             Assert.That(spec.AllowUnderground, Is.False);
             Assert.That(spec.CreatureTypeFilters, Is.Not.Null.And.Empty);
             Assert.That(spec.CreatureTypeFilters.Any(), Is.False);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [TestCase(EnvironmentConstants.Temperatures.Cold, EnvironmentConstants.Temperatures.Cold)]
@@ -60,7 +60,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.Temperature, Is.EqualTo(expected));
-            Assert.That(spec.Description, Is.EqualTo($"Level 1 {expected} Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo($"Level 1 {expected} Plains Day"));
         }
 
         [TestCase(EnvironmentConstants.Aquatic, EnvironmentConstants.Aquatic)]
@@ -100,7 +100,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.Environment, Is.EqualTo(expected));
-            Assert.That(spec.Description, Is.EqualTo($"Level 1 Temperate {expected} Day"));
+            Assert.That(spec.Summary, Is.EqualTo($"Level 1 Temperate {expected} Day"));
         }
 
         [TestCase(EnvironmentConstants.TimesOfDay.Day, EnvironmentConstants.TimesOfDay.Day)]
@@ -122,7 +122,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.TimeOfDay, Is.EqualTo(expected));
-            Assert.That(spec.Description, Is.EqualTo($"Level 1 Temperate Plains {expected}"));
+            Assert.That(spec.Summary, Is.EqualTo($"Level 1 Temperate Plains {expected}"));
         }
 
         [TestCase(-2)]
@@ -157,7 +157,6 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         [TestCase(27)]
         [TestCase(28)]
         [TestCase(29)]
-        [TestCase(EncounterSpecifications.MaximumLevel)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
         public void GetSpecifications_ReturnsEncounterSpec_TimeOfDay(int input)
         {
@@ -170,7 +169,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 input);
 
             Assert.That(spec.Level, Is.EqualTo(input));
-            Assert.That(spec.Description, Is.EqualTo($"Level {input} Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo($"Level {input} Temperate Plains Day"));
         }
 
         [Test]
@@ -185,7 +184,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowAquatic, Is.False);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [Test]
@@ -204,7 +203,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowAquatic, Is.True);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day, allowing aquatic"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day, allowing aquatic"));
         }
 
         [Test]
@@ -223,7 +222,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowAquatic, Is.False);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [TestCase("")]
@@ -243,7 +242,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowAquatic, Is.False);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [Test]
@@ -258,7 +257,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowUnderground, Is.False);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [Test]
@@ -277,7 +276,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowUnderground, Is.EqualTo(true));
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day, allowing underground"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day, allowing underground"));
         }
 
         [Test]
@@ -296,7 +295,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowUnderground, Is.EqualTo(false));
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [TestCase("")]
@@ -316,54 +315,54 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.AllowUnderground, Is.EqualTo(false));
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, CreatureDataConstants.Types.Aberration)]
-        [TestCase("aberration", CreatureDataConstants.Types.Aberration)]
-        [TestCase("ABERRATION", CreatureDataConstants.Types.Aberration)]
-        [TestCase(CreatureDataConstants.Types.Animal, CreatureDataConstants.Types.Animal)]
-        [TestCase("animal", CreatureDataConstants.Types.Animal)]
-        [TestCase("ANIMAL", CreatureDataConstants.Types.Animal)]
-        [TestCase(CreatureDataConstants.Types.Construct, CreatureDataConstants.Types.Construct)]
-        [TestCase("construct", CreatureDataConstants.Types.Construct)]
-        [TestCase("CONSTRUCT", CreatureDataConstants.Types.Construct)]
-        [TestCase(CreatureDataConstants.Types.Dragon, CreatureDataConstants.Types.Dragon)]
-        [TestCase("dragon", CreatureDataConstants.Types.Dragon)]
-        [TestCase("DRAGON", CreatureDataConstants.Types.Dragon)]
-        [TestCase(CreatureDataConstants.Types.Elemental, CreatureDataConstants.Types.Elemental)]
-        [TestCase("elemental", CreatureDataConstants.Types.Elemental)]
-        [TestCase("ELEMENTAL", CreatureDataConstants.Types.Elemental)]
-        [TestCase(CreatureDataConstants.Types.Fey, CreatureDataConstants.Types.Fey)]
-        [TestCase("fey", CreatureDataConstants.Types.Fey)]
-        [TestCase("FEY", CreatureDataConstants.Types.Fey)]
-        [TestCase(CreatureDataConstants.Types.Giant, CreatureDataConstants.Types.Giant)]
-        [TestCase("giant", CreatureDataConstants.Types.Giant)]
-        [TestCase("GIANT", CreatureDataConstants.Types.Giant)]
-        [TestCase(CreatureDataConstants.Types.Humanoid, CreatureDataConstants.Types.Humanoid)]
-        [TestCase("humanoid", CreatureDataConstants.Types.Humanoid)]
-        [TestCase("HUMANOID", CreatureDataConstants.Types.Humanoid)]
-        [TestCase(CreatureDataConstants.Types.MagicalBeast, CreatureDataConstants.Types.MagicalBeast)]
-        [TestCase("magical beast", CreatureDataConstants.Types.MagicalBeast)]
-        [TestCase("MAGICAL BEAST", CreatureDataConstants.Types.MagicalBeast)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, CreatureDataConstants.Types.MonstrousHumanoid)]
-        [TestCase("monstrous humanoid", CreatureDataConstants.Types.MonstrousHumanoid)]
-        [TestCase("MONSTROUS HUMANOID", CreatureDataConstants.Types.MonstrousHumanoid)]
-        [TestCase(CreatureDataConstants.Types.Ooze, CreatureDataConstants.Types.Ooze)]
-        [TestCase("ooze", CreatureDataConstants.Types.Ooze)]
-        [TestCase("OOZE", CreatureDataConstants.Types.Ooze)]
-        [TestCase(CreatureDataConstants.Types.Outsider, CreatureDataConstants.Types.Outsider)]
-        [TestCase("outsider", CreatureDataConstants.Types.Outsider)]
-        [TestCase("OUTSIDER", CreatureDataConstants.Types.Outsider)]
-        [TestCase(CreatureDataConstants.Types.Plant, CreatureDataConstants.Types.Plant)]
-        [TestCase("plant", CreatureDataConstants.Types.Plant)]
-        [TestCase("PLANT", CreatureDataConstants.Types.Plant)]
-        [TestCase(CreatureDataConstants.Types.Undead, CreatureDataConstants.Types.Undead)]
-        [TestCase("undead", CreatureDataConstants.Types.Undead)]
-        [TestCase("UNDEAD", CreatureDataConstants.Types.Undead)]
-        [TestCase(CreatureDataConstants.Types.Vermin, CreatureDataConstants.Types.Vermin)]
-        [TestCase("vermin", CreatureDataConstants.Types.Vermin)]
-        [TestCase("VERMIN", CreatureDataConstants.Types.Vermin)]
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EncounterCreatureConstants.Types.Aberration)]
+        [TestCase("aberration", EncounterCreatureConstants.Types.Aberration)]
+        [TestCase("ABERRATION", EncounterCreatureConstants.Types.Aberration)]
+        [TestCase(EncounterCreatureConstants.Types.Animal, EncounterCreatureConstants.Types.Animal)]
+        [TestCase("animal", EncounterCreatureConstants.Types.Animal)]
+        [TestCase("ANIMAL", EncounterCreatureConstants.Types.Animal)]
+        [TestCase(EncounterCreatureConstants.Types.Construct, EncounterCreatureConstants.Types.Construct)]
+        [TestCase("construct", EncounterCreatureConstants.Types.Construct)]
+        [TestCase("CONSTRUCT", EncounterCreatureConstants.Types.Construct)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EncounterCreatureConstants.Types.Dragon)]
+        [TestCase("dragon", EncounterCreatureConstants.Types.Dragon)]
+        [TestCase("DRAGON", EncounterCreatureConstants.Types.Dragon)]
+        [TestCase(EncounterCreatureConstants.Types.Elemental, EncounterCreatureConstants.Types.Elemental)]
+        [TestCase("elemental", EncounterCreatureConstants.Types.Elemental)]
+        [TestCase("ELEMENTAL", EncounterCreatureConstants.Types.Elemental)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EncounterCreatureConstants.Types.Fey)]
+        [TestCase("fey", EncounterCreatureConstants.Types.Fey)]
+        [TestCase("FEY", EncounterCreatureConstants.Types.Fey)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EncounterCreatureConstants.Types.Giant)]
+        [TestCase("giant", EncounterCreatureConstants.Types.Giant)]
+        [TestCase("GIANT", EncounterCreatureConstants.Types.Giant)]
+        [TestCase(EncounterCreatureConstants.Types.Humanoid, EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase("humanoid", EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase("HUMANOID", EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase(EncounterCreatureConstants.Types.MagicalBeast, EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase("magical beast", EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase("MAGICAL BEAST", EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EncounterCreatureConstants.Types.MonstrousHumanoid)]
+        [TestCase("monstrous humanoid", EncounterCreatureConstants.Types.MonstrousHumanoid)]
+        [TestCase("MONSTROUS HUMANOID", EncounterCreatureConstants.Types.MonstrousHumanoid)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EncounterCreatureConstants.Types.Ooze)]
+        [TestCase("ooze", EncounterCreatureConstants.Types.Ooze)]
+        [TestCase("OOZE", EncounterCreatureConstants.Types.Ooze)]
+        [TestCase(EncounterCreatureConstants.Types.Outsider, EncounterCreatureConstants.Types.Outsider)]
+        [TestCase("outsider", EncounterCreatureConstants.Types.Outsider)]
+        [TestCase("OUTSIDER", EncounterCreatureConstants.Types.Outsider)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EncounterCreatureConstants.Types.Plant)]
+        [TestCase("plant", EncounterCreatureConstants.Types.Plant)]
+        [TestCase("PLANT", EncounterCreatureConstants.Types.Plant)]
+        [TestCase(EncounterCreatureConstants.Types.Undead, EncounterCreatureConstants.Types.Undead)]
+        [TestCase("undead", EncounterCreatureConstants.Types.Undead)]
+        [TestCase("UNDEAD", EncounterCreatureConstants.Types.Undead)]
+        [TestCase(EncounterCreatureConstants.Types.Vermin, EncounterCreatureConstants.Types.Vermin)]
+        [TestCase("vermin", EncounterCreatureConstants.Types.Vermin)]
+        [TestCase("VERMIN", EncounterCreatureConstants.Types.Vermin)]
         public void GetSpecifications_ReturnsEncounterSpec_CreatureTypeFilter_Valid(string input, string expected)
         {
             var query = new NameValueCollection
@@ -379,7 +378,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.CreatureTypeFilters, Is.EquivalentTo(new[] { expected }));
-            Assert.That(spec.Description, Is.EqualTo($"Level 1 Temperate Plains Day, allowing [{expected}]"));
+            Assert.That(spec.Summary, Is.EqualTo($"Level 1 Temperate Plains Day, allowing [{expected}]"));
         }
 
         [TestCase("")]
@@ -399,7 +398,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 1);
 
             Assert.That(spec.CreatureTypeFilters, Is.Not.Null.And.Empty);
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day"));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day"));
         }
 
         [Test]
@@ -407,8 +406,8 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Undead },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Ooze },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Undead },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Ooze },
             };
             var request = requestHelper.BuildRequest(query);
             var spec = EncounterValidator.GetSpecifications(
@@ -418,8 +417,8 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Validators
                 EnvironmentConstants.TimesOfDay.Day,
                 1);
 
-            Assert.That(spec.CreatureTypeFilters, Is.EquivalentTo(new[] { CreatureDataConstants.Types.Undead, CreatureDataConstants.Types.Ooze }));
-            Assert.That(spec.Description, Is.EqualTo("Level 1 Temperate Plains Day, allowing [Ooze, Undead]"));
+            Assert.That(spec.CreatureTypeFilters, Is.EquivalentTo(new[] { EncounterCreatureConstants.Types.Undead, EncounterCreatureConstants.Types.Ooze }));
+            Assert.That(spec.Summary, Is.EqualTo("Level 1 Temperate Plains Day, allowing [Ooze, Undead]"));
         }
     }
 }

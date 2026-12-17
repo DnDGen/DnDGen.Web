@@ -1,4 +1,5 @@
 ﻿using DnDGen.Api.DungeonGen.Dependencies;
+using DnDGen.Api.DungeonGen.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -18,7 +19,7 @@ namespace DnDGen.Api.DungeonGen
 
         public static void ConfigureServices(IServiceCollection services)
         {
-            services.ConfigureDndgenServices();
+            services.ConfigureDndgenServices(new EncounterCreatureV1Converter());
             services.AddSingleton<IDependencyFactory, NinjectDependencyFactory>();
         }
     }

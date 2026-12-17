@@ -20,8 +20,7 @@ namespace DnDGen.Api.EncounterGen.Dependencies
         /// <param name="kernel">The kernel.</param>
         private void RegisterServices()
         {
-            var encounterGenLoader = new EncounterGenModuleLoader();
-            encounterGenLoader.LoadModules(kernel);
+            EncounterGenModuleLoader.LoadModules(kernel);
         }
 
         public T Get<T>()

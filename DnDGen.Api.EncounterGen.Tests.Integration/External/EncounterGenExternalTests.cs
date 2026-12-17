@@ -5,12 +5,12 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
 {
     internal class EncounterGenExternalTests : IntegrationTests
     {
-        private IEncounterVerifier encounterVerifier;
+        private IEncounterValidator encounterVerifier;
 
         [SetUp]
         public void Setup()
         {
-            encounterVerifier = GetDependency<IEncounterVerifier>();
+            encounterVerifier = GetDependency<IEncounterValidator>();
         }
 
         [TestCase(EnvironmentConstants.Plains,
@@ -51,7 +51,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
 
             Assert.That(specifications.CreatureTypeFilters, Is.Not.Null.And.Empty);
             Assert.That(specifications.CreatureTypeFilters.Any(), Is.False);
-            Assert.That(specifications.Description, Is.EqualTo($"Level {level} {temperature} {environment} {timeOfDay}"));
+            Assert.That(specifications.Summary, Is.EqualTo($"Level {level} {temperature} {environment} {timeOfDay}"));
         }
     }
 }

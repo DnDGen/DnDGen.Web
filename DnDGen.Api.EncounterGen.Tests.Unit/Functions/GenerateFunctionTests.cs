@@ -17,7 +17,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
     internal class GenerateFunctionTests
     {
         private GenerateFunction _function;
-        private Mock<IEncounterVerifier> mockEncounterVerifier;
+        private Mock<IEncounterValidator> mockEncounterValidator;
         private Mock<IEncounterGenerator> mockEncounterGenerator;
         private Mock<ILogger<GenerateFunction>> mockLogger;
         private RequestHelper requestHelper;
@@ -25,7 +25,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         [SetUp]
         public void Setup()
         {
-            mockEncounterVerifier = new Mock<IEncounterVerifier>();
+            mockEncounterValidator = new Mock<IEncounterValidator>();
             mockEncounterGenerator = new Mock<IEncounterGenerator>();
             mockLogger = new Mock<ILogger<GenerateFunction>>();
 
@@ -40,7 +40,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             mockLoggerFactory.Setup(f => f.CreateLogger("DnDGen.Api.EncounterGen.Functions.GenerateFunction")).Returns(mockLogger.Object);
 
             var mockDependencyFactory = new Mock<IDependencyFactory>();
-            mockDependencyFactory.Setup(f => f.Get<IEncounterVerifier>()).Returns(mockEncounterVerifier.Object);
+            mockDependencyFactory.Setup(f => f.Get<IEncounterValidator>()).Returns(mockEncounterValidator.Object);
             mockDependencyFactory.Setup(f => f.Get<IEncounterGenerator>()).Returns(mockEncounterGenerator.Object);
 
             _function = new GenerateFunction(mockLoggerFactory.Object, mockDependencyFactory.Object);
@@ -50,15 +50,15 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         [Test]
         public async Task Run_ReturnsTheEncounter()
         {
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter { Description = "My encounter description" };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest();
@@ -76,9 +76,9 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         [Test]
         public async Task Run_ReturnsBadRequest_WhenParametersAreInvalid()
         {
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(false);
 
             var request = requestHelper.BuildRequest();
@@ -100,15 +100,15 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             {
                 { "allowAquatic", bool.TrueString }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter { Description = "My encounter description" };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest(query);
@@ -130,9 +130,9 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             {
                 { "allowAquatic", bool.TrueString }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic")))
                 .Returns(false);
 
             var request = requestHelper.BuildRequest(query);
@@ -154,15 +154,15 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             {
                 { "allowUnderground", bool.TrueString }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing underground")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing underground")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter { Description = "My encounter description" };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing underground")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing underground")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest(query);
@@ -184,9 +184,9 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             {
                 { "allowUnderground", bool.TrueString }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing underground")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing underground")))
                 .Returns(false);
 
             var request = requestHelper.BuildRequest(query);
@@ -206,17 +206,17 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid }
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter { Description = "My encounter description" };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest(query);
@@ -236,11 +236,11 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid }
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
                 .Returns(false);
 
             var request = requestHelper.BuildRequest(query);
@@ -260,18 +260,18 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Animal },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter { Description = "My encounter description" };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest(query);
@@ -291,12 +291,12 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Animal },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
                 .Returns(false);
 
             var request = requestHelper.BuildRequest(query);
@@ -318,18 +318,18 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             {
                 { "allowAquatic", bool.TrueString },
                 { "allowUnderground", bool.TrueString },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Animal },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter { Description = "My encounter description" };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest(query);
@@ -351,12 +351,12 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             {
                 { "allowAquatic", bool.TrueString },
                 { "allowUnderground", bool.TrueString },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Animal },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
                 .Returns(false);
 
             var request = requestHelper.BuildRequest(query);
@@ -435,9 +435,9 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         [Test]
         public async Task Run_ReturnsEncounter_SortsCharacterSkills()
         {
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(true);
 
             var character = new Character();
@@ -466,7 +466,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest();
@@ -491,9 +491,9 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         [Test]
         public async Task BUG_GenerateEncounter_WithWeaponV1()
         {
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(true);
 
             var expectedEncounter = new Encounter
@@ -517,7 +517,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             };
             mockEncounterGenerator
                 .Setup(v => v.Generate(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(expectedEncounter);
 
             var request = requestHelper.BuildRequest();

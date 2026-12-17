@@ -3682,6 +3682,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -3810,6 +3811,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -3877,6 +3879,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4010,6 +4013,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4138,6 +4142,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4205,6 +4210,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4272,6 +4278,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4339,6 +4346,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4406,6 +4414,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4473,6 +4482,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4540,6 +4550,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4607,6 +4618,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4740,6 +4752,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -4868,6 +4881,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5001,6 +5015,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5068,6 +5083,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5135,6 +5151,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5202,6 +5219,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5391,6 +5409,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5583,6 +5602,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5650,6 +5670,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5723,6 +5744,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5794,6 +5816,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5872,6 +5895,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -5939,6 +5963,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6012,6 +6037,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6085,6 +6111,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6163,6 +6190,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6230,6 +6258,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6303,6 +6332,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6376,6 +6406,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6449,6 +6480,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6522,6 +6554,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6595,6 +6628,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6668,6 +6702,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6741,6 +6776,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6814,6 +6850,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6887,6 +6924,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -6960,6 +6998,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7033,6 +7072,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7106,6 +7146,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7179,6 +7220,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7252,6 +7294,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7325,6 +7368,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7402,6 +7446,7 @@
 													"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 													"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+													"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 													"});"
 												],
 												"type": "text/javascript",
@@ -7475,6 +7520,7 @@
 											"    pm.expect(encounter.averageDifficulty).to.not.be.empty;\r",
 											"    pm.expect(encounter.actualDifficulty).to.not.be.empty;\r",
 											"    pm.expect(encounter.creatures).to.not.be.empty;\r",
+											"    pm.expect(encounter.creatures[0].creature.name).to.not.be.empty;\r",
 											"});"
 										],
 										"type": "text/javascript",

@@ -272,7 +272,7 @@ GENERATE!
 | 69 | (The room ahead has a chest with Goods inside,) | `dndgen-web/src/app/dungeon/models/dungeon-treasure.model.ts`: public container: string = ''<br>`dndgen-web/src/app/dungeon/models/dungeon-treasure.model.ts`: public concealment: string = ''<br>`DnDGen.Api.Web/Models/Treasures/TreasureTypes.cs`: public enum TreasureTypes { Treasure, Coin, Goods, Items, } |
 | 70 | (But it's trapped - roll d-20 to save or hide.) | `dndgen-web/src/app/dungeon/models/contents.model.ts`: public traps: Trap[] = []<br>`dndgen-web/src/app/roll/components/rollgen.component.ts`: new StandardDie('20', 20) |
 | 71 | A party level 3 might meet a sneaky, stabby fate. | `README.md`: /level/{partyLevel} |
-| 72 | Survive the Orcs or Oozes, and treasure shall await. | `DnDGen.Api.Web/Models/CharacterViewModel.cs`: RaceConstants.BaseRaces.Orc,<br>`DnDGen.Api.Web/Models/EncounterViewModel.cs`: CreatureDataConstants.Types.Ooze, |
+| 72 | Survive the Orcs or Oozes, and treasure shall await. | `DnDGen.Api.Web/Models/CharacterViewModel.cs`: RaceConstants.BaseRaces.Orc,<br>`DnDGen.Api.Web/Models/EncounterViewModel.cs`: EncounterCreatureConstants.Types.Ooze, |
 | 73 | The incremental dungeon can ever propagate. | `README.md`: This will incrementally generate a dungeon |
 | 74 | Generate! Generate! Generate! | `README.md`: /generate |
 | 75 | And though it's getting quite late,<br>The players huddle and debate<br>If they should walk through the gate.<br>And the DM doesn't wait: | Not from source files: Description of gameplay |

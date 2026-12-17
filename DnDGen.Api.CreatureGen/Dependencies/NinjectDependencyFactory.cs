@@ -20,8 +20,7 @@ namespace DnDGen.Api.CreatureGen.Dependencies
         /// <param name="kernel">The kernel.</param>
         private void RegisterServices()
         {
-            var creatureGenLoader = new CreatureGenModuleLoader();
-            creatureGenLoader.LoadModules(kernel);
+            CreatureGenModuleLoader.LoadModules(kernel);
         }
 
         public T Get<T>()
