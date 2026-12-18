@@ -20,8 +20,7 @@ namespace DnDGen.Api.CharacterGen.Dependencies
         /// <param name="kernel">The kernel.</param>
         private void RegisterServices()
         {
-            var characterGenLoader = new CharacterGenModuleLoader();
-            characterGenLoader.LoadModules(kernel);
+            CharacterGenModuleLoader.LoadModules(kernel);
 
             kernel.Load<ApiModule>();
         }

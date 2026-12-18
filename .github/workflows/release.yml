@@ -1,0 +1,258 @@
+name: Release
+
+# Builds and tests everything, deploys the seven APIs and then the website to Azure, and creates a GitHub release
+# with every deployed package attached. A deployment whose smoke or website tests fail is rolled back to the
+# package in the latest GitHub release, so that release is always what is live.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    uses: ./.github/workflows/ci.yml
+    with:
+      publish: true
+
+  # Dated, as the Azure pipeline's build numbers were (such as 20261112.17), so new releases sort after the old ones.
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Version
+        id: version
+        run: echo "version=$(date -u +%Y%m%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  deploy-api:
+    name: Deploy ${{ matrix.api }} API
+    needs: [build, version]
+    # Forks run the checks but never deploy.
+    if: github.repository_owner == 'DnDGen'
+    runs-on: ubuntu-latest
+    environment: Prod
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      # One API failing must not cancel another mid-deployment.
+      fail-fast: false
+      matrix:
+        include:
+          - api: RollGen
+            app: rollgen-api
+            project: DnDGen.Api.RollGen
+            host: roll.dndgen.com
+            collection: RollGen-API.postman_collection.json
+            website-tests: test:integration:ci:rollgen
+          - api: TreasureGen
+            app: treasuregen-api
+            project: DnDGen.Api.TreasureGen
+            host: treasure.dndgen.com
+            collection: TreasureGen-API.postman_collection.json
+            website-tests: test:integration:ci:treasuregen
+          - api: CreatureGen
+            app: creaturegen-api
+            project: DnDGen.Api.CreatureGen
+            host: creature.dndgen.com
+            collection: CreatureGen-API.postman_collection.json
+            website-tests: test:integration:ci:creaturegen
+          - api: CharacterGen
+            app: charactergen-api
+            project: DnDGen.Api.CharacterGen
+            host: character.dndgen.com
+            collection: CharacterGen-API.postman_collection.json
+            website-tests: test:integration:ci:charactergen
+          - api: EncounterGen
+            app: encountergen-api
+            project: DnDGen.Api.EncounterGen
+            host: encounter.dndgen.com
+            collection: EncounterGen-API.postman_collection.json
+            website-tests: test:integration:ci:encountergen
+          - api: DungeonGen
+            app: dungeongen-api
+            project: DnDGen.Api.DungeonGen
+            host: dungeon.dndgen.com
+            collection: DungeonGen-API.postman_collection.json
+            website-tests: test:integration:ci:dungeongen
+          - api: Web
+            app: dndgen-web-api
+            project: DnDGen.Api.Web
+            host: web.dndgen.com
+            collection: Web-API.postman_collection.json
+            website-tests: test:integration:ci
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Download the API
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.app }}
+          path: package
+
+      - name: Sign in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the function app
+        id: deploy
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ matrix.app }}
+          package: package/${{ matrix.project }}.zip
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dndgen-web/package-lock.json
+
+      - name: Smoke tests
+        working-directory: dndgen-web
+        env:
+          COLLECTION: ../cicd/smoke-tests/${{ matrix.collection }}
+          HOST: ${{ matrix.host }}
+        run: |
+          npm ci
+          run() {
+            npx newman run "$COLLECTION" --env-var "host=$HOST" --reporters cli,junit --reporter-junit-export "./results/${{ matrix.app }}.smoke.xml"
+          }
+          run || { echo "Smoke tests failed; retrying once."; run; }
+
+      - name: Website tests
+        working-directory: dndgen-web
+        run: npm run ${{ matrix.website-tests }} -- --output-file=./results/${{ matrix.app }}.website.xml
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.app }}-deployment-test-results
+          path: dndgen-web/results
+          if-no-files-found: ignore
+
+      - name: Download the latest release, to roll back to
+        if: failure() && steps.deploy.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern "${{ matrix.project }}.zip" --dir rollback
+
+      - name: Roll back the function app
+        if: failure() && steps.deploy.outcome != 'skipped'
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ matrix.app }}
+          package: rollback/${{ matrix.project }}.zip
+
+  deploy-website:
+    name: Deploy the website
+    needs: [deploy-api, version]
+    runs-on: ubuntu-latest
+    environment: Prod
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Download the website
+        uses: actions/download-artifact@v8
+        with:
+          name: dndgen-web
+          path: website
+
+      - name: Deploy the static web app
+        id: deploy
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: website/dndgen-web/browser
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Smoke tests
+        run: |
+          npm install --global newman
+          run() {
+            newman run cicd/smoke-tests/DnDGen-Website.postman_collection.json --env-var "host=dndgen.com" --reporters cli,junit --reporter-junit-export results/website.smoke.xml
+          }
+          run || { echo "Smoke tests failed; retrying once."; run; }
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-deployment-test-results
+          path: results
+          if-no-files-found: ignore
+
+      # Zipped with dndgen-web/browser at its root, as the Azure pipeline's releases were, for the next rollback.
+      - name: Zip the website
+        working-directory: website
+        run: zip -r ../dndgen-web.zip dndgen-web
+
+      - name: Upload the website zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: dndgen-web-zip
+          path: dndgen-web.zip
+          if-no-files-found: error
+
+      - name: Download the latest release, to roll back to
+        if: failure() && steps.deploy.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern dndgen-web.zip --dir rollback
+          unzip -q rollback/dndgen-web.zip -d rollback
+
+      - name: Roll back the static web app
+        if: failure() && steps.deploy.outcome != 'skipped'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: rollback/dndgen-web/browser
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
+
+  release:
+    name: release
+    needs: [deploy-website, version]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: '{*-api,dndgen-web-zip}'
+          path: packages
+          merge-multiple: true
+
+      - name: Create the GitHub release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: gh release create "$VERSION" packages/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes

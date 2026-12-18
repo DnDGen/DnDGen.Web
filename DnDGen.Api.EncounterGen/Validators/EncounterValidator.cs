@@ -24,21 +24,21 @@ namespace DnDGen.Api.EncounterGen.Validators
                 EnvironmentConstants.TimesOfDay.Day,
                 EnvironmentConstants.TimesOfDay.Night];
         public static readonly IEnumerable<string> CreatureTypeFilters = [
-                CreatureDataConstants.Types.Aberration,
-                CreatureDataConstants.Types.Animal,
-                CreatureDataConstants.Types.Construct,
-                CreatureDataConstants.Types.Dragon,
-                CreatureDataConstants.Types.Elemental,
-                CreatureDataConstants.Types.Fey,
-                CreatureDataConstants.Types.Giant,
-                CreatureDataConstants.Types.Humanoid,
-                CreatureDataConstants.Types.MagicalBeast,
-                CreatureDataConstants.Types.MonstrousHumanoid,
-                CreatureDataConstants.Types.Ooze,
-                CreatureDataConstants.Types.Outsider,
-                CreatureDataConstants.Types.Plant,
-                CreatureDataConstants.Types.Undead,
-                CreatureDataConstants.Types.Vermin];
+                EncounterCreatureConstants.Types.Aberration,
+                EncounterCreatureConstants.Types.Animal,
+                EncounterCreatureConstants.Types.Construct,
+                EncounterCreatureConstants.Types.Dragon,
+                EncounterCreatureConstants.Types.Elemental,
+                EncounterCreatureConstants.Types.Fey,
+                EncounterCreatureConstants.Types.Giant,
+                EncounterCreatureConstants.Types.Humanoid,
+                EncounterCreatureConstants.Types.MagicalBeast,
+                EncounterCreatureConstants.Types.MonstrousHumanoid,
+                EncounterCreatureConstants.Types.Ooze,
+                EncounterCreatureConstants.Types.Outsider,
+                EncounterCreatureConstants.Types.Plant,
+                EncounterCreatureConstants.Types.Undead,
+                EncounterCreatureConstants.Types.Vermin];
 
         public static EncounterSpecifications GetSpecifications(
             HttpRequestData request,

@@ -1,0 +1,232 @@
+name: CI
+
+# Builds and tests the seven APIs and the website, and smoke-tests each one running locally.
+# build.yml calls it for pull requests; release.yml calls it with publish: true, to upload what it deploys.
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Upload the published APIs and the built website as artifacts, for release.yml to deploy
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  api:
+    name: ${{ matrix.api }} API
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: RollGen
+            project: DnDGen.Api.RollGen
+            artifact: rollgen-api
+            collection: RollGen-API.postman_collection.json
+          - api: TreasureGen
+            project: DnDGen.Api.TreasureGen
+            artifact: treasuregen-api
+            collection: TreasureGen-API.postman_collection.json
+          - api: CreatureGen
+            project: DnDGen.Api.CreatureGen
+            artifact: creaturegen-api
+            collection: CreatureGen-API.postman_collection.json
+          - api: CharacterGen
+            project: DnDGen.Api.CharacterGen
+            artifact: charactergen-api
+            collection: CharacterGen-API.postman_collection.json
+          - api: EncounterGen
+            project: DnDGen.Api.EncounterGen
+            artifact: encountergen-api
+            collection: EncounterGen-API.postman_collection.json
+          - api: DungeonGen
+            project: DnDGen.Api.DungeonGen
+            artifact: dungeongen-api
+            collection: DungeonGen-API.postman_collection.json
+          - api: Web
+            project: DnDGen.Api.Web
+            artifact: dndgen-web-api
+            collection: Web-API.postman_collection.json
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build
+        run: dotnet build "$env:PROJECT/$env:PROJECT.csproj" --configuration Release
+
+      # Unit tests first: a failure there stops the slower integration tests.
+      - name: Unit tests
+        run: dotnet test "$env:PROJECT.Tests.Unit/$env:PROJECT.Tests.Unit.csproj" -v normal --logger trx --collect "Code Coverage;Format=cobertura" --settings CodeCoverage.runsettings --results-directory TestResults
+
+      - name: Integration tests
+        run: dotnet test "$env:PROJECT.Tests.Integration/$env:PROJECT.Tests.Integration.csproj" -v normal --logger trx --collect "Code Coverage;Format=cobertura" --settings CodeCoverage.runsettings --results-directory TestResults
+
+      - name: Install smoke test tools
+        run: npm install --global azurite azure-functions-core-tools@4 newman
+
+      # One step: a process started with Start-Process -NoNewWindow ends with the step that starts it.
+      # The smoke tests are retried once, as the Azure pipeline did: the first requests to a cold function app can time out.
+      - name: Smoke tests
+        env:
+          COLLECTION: cicd/smoke-tests/${{ matrix.collection }}
+          RESULTS: TestResults/${{ matrix.artifact }}.smoke.xml
+        run: |
+          New-Item -ItemType Directory -Force -Path azurite | Out-Null
+          $azurite = Start-Process -FilePath azurite.cmd -ArgumentList '--silent', '--location', 'azurite' -NoNewWindow -PassThru
+
+          Copy-Item -Path cicd/smoke-tests/local.settings.json -Destination "$env:PROJECT/local.settings.json"
+          $logFile = Join-Path $env:RUNNER_TEMP 'func-output.log'
+          $func = Start-Process -FilePath func.cmd -ArgumentList 'start', '--port', '7071' -WorkingDirectory $env:PROJECT -RedirectStandardOutput $logFile -NoNewWindow -PassThru
+
+          try {
+            Write-Host "Function app starting (PID: $($func.Id))..."
+            $timeout = 90; $elapsed = 0; $ready = $false
+            do {
+              Start-Sleep -Seconds 3
+              $elapsed += 3
+              $content = if (Test-Path $logFile) { Get-Content $logFile -Raw -ErrorAction SilentlyContinue } else { '' }
+              $ready = $content -match 'Worker process started and initialized'
+            } while (-not $ready -and $elapsed -lt $timeout)
+            if (-not $ready) {
+              Get-Content $logFile -ErrorAction SilentlyContinue | Write-Host
+              throw "Function app failed to start within ${timeout}s"
+            }
+            Write-Host "Function app ready after ${elapsed}s"
+
+            newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host 'Smoke tests failed; retrying once.'
+              newman run $env:COLLECTION --env-var 'host=localhost:7071' --reporters 'cli,junit' --reporter-junit-export $env:RESULTS
+              if ($LASTEXITCODE -ne 0) {
+                Get-Content $logFile -ErrorAction SilentlyContinue | Write-Host
+                throw 'Smoke tests failed twice.'
+              }
+            }
+          }
+          finally {
+            foreach ($proc in $func, $azurite) { taskkill /T /F /PID $proc.Id | Out-Null }
+            $global:LASTEXITCODE = 0
+          }
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}-test-results
+          path: TestResults
+          if-no-files-found: ignore
+
+      # Zipped as the Azure pipeline zipped it, so the zip's name stays <project>.zip for release.yml's rollback.
+      - name: Publish the API
+        if: inputs.publish
+        run: |
+          dotnet publish "$env:PROJECT/$env:PROJECT.csproj" --no-build --configuration Release --output "publish/$env:PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the API.' }
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Compress-Archive -Path "publish/$env:PROJECT/*" -DestinationPath "package/$env:PROJECT.zip"
+
+      - name: Upload the API
+        if: inputs.publish
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: package/${{ matrix.project }}.zip
+          if-no-files-found: error
+
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dndgen-web
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dndgen-web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build:ci
+
+      - name: Unit tests
+        run: |
+          npm run test:unit:ci -- --output-file=./results/website-unit.xml
+          mv coverage/dndgen-web coverage/unit
+
+      - name: Integration tests
+        run: |
+          npm run test:integration:ci -- --output-file=./results/website-integration.xml
+          mv coverage/dndgen-web coverage/integration
+
+      - name: Start the website
+        run: |
+          npm run start &
+          timeout=120; elapsed=0
+          until curl -s http://localhost:4200 > /dev/null 2>&1; do
+            sleep 3
+            elapsed=$((elapsed + 3))
+            if [ $elapsed -ge $timeout ]; then
+              echo "ng serve failed to start within ${timeout}s"
+              exit 1
+            fi
+          done
+          echo "ng serve ready after ${elapsed}s"
+
+      - name: Smoke tests
+        run: |
+          run() {
+            npx newman run ../cicd/smoke-tests/DnDGen-Website.postman_collection.json \
+              --env-var "host=localhost:4200" \
+              --reporters cli,junit \
+              --reporter-junit-export ./results/website.smoke.xml
+          }
+          run || { echo "Smoke tests failed; retrying once."; run; }
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-test-results
+          path: |
+            dndgen-web/results
+            dndgen-web/coverage/*/cobertura-coverage.xml
+          if-no-files-found: ignore
+
+      - name: Upload the website
+        if: inputs.publish
+        uses: actions/upload-artifact@v7
+        with:
+          name: dndgen-web
+          path: dndgen-web/dist
+          if-no-files-found: error

@@ -1,3 +1,4 @@
+﻿using DnDGen.Api.DungeonGen.Models.Legacy;
 using DnDGen.Api.DungeonGen.Dependencies;
 using DnDGen.Api.DungeonGen.Functions;
 using DnDGen.Api.Tests.Integration.Helpers;
@@ -23,17 +24,17 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_BaselineUsecase()
+        public async Task RunV1_ValidSpecifications_ReturnsAreas()
         {
             var url = GetUrl();
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Body, Is.Not.Null);
 
-            var areas = StreamHelper.Read<Area[]>(response.Body);
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
             Assert.That(areas, Is.Not.Null.And.Not.Empty);
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
@@ -44,9 +45,10 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
             string environment = EnvironmentConstants.Plains,
             string timeOfDay = EnvironmentConstants.TimesOfDay.Day,
             int partyLevel = 1,
-            string query = "")
+            string query = "",
+            string version = "v1")
         {
-            var url = $"https://dungeon.dndgen.com/api/v1/dungeon/level/{dungeonLevel}/hall/{temperature}/{environment}/{timeOfDay}/level/{partyLevel}/generate";
+            var url = $"https://dungeon.dndgen.com/api/{version}/dungeon/level/{dungeonLevel}/hall/{temperature}/{environment}/{timeOfDay}/level/{partyLevel}/generate";
             if (query.Any())
                 url += "?" + query;
 
@@ -60,17 +62,17 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(2)]
         [TestCase(10)]
         [TestCase(100)]
-        public async Task Run_ReturnsAreas_DungeonLevel(int level)
+        public async Task RunV1_AnyDungeonLevel_ReturnsAreas(int level)
         {
             var url = GetUrl(dungeonLevel: level, partyLevel: 5);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, level, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 5);
+            var response = await function.RunV1(request, level, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 5);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Body, Is.Not.Null);
 
-            var areas = StreamHelper.Read<Area[]>(response.Body);
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
             Assert.That(areas, Is.Not.Null.And.Not.Empty);
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
@@ -78,28 +80,28 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(EnvironmentConstants.Temperatures.Cold)]
         [TestCase(EnvironmentConstants.Temperatures.Temperate)]
         [TestCase(EnvironmentConstants.Temperatures.Warm)]
-        public async Task Run_ReturnsAreas_Temperature(string temperature)
+        public async Task RunV1_ValidTemperature_ReturnsAreas(string temperature)
         {
             var url = GetUrl(temperature: temperature);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, temperature, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV1(request, 1, temperature, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Body, Is.Not.Null);
 
-            var areas = StreamHelper.Read<Area[]>(response.Body);
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
             Assert.That(areas, Is.Not.Null.And.Not.Empty);
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsBadRequest_Temperature(string temperature)
+        public async Task RunV1_InvalidTemperature_ReturnsBadRequest(string temperature)
         {
             var url = GetUrl(temperature: temperature);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, temperature, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV1(request, 1, temperature, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -117,28 +119,28 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(EnvironmentConstants.Mountain)]
         [TestCase(EnvironmentConstants.Plains)]
         [TestCase(EnvironmentConstants.Underground)]
-        public async Task Run_ReturnsAreas_Environment(string environment)
+        public async Task RunV1_ValidEnvironment_ReturnsAreas(string environment)
         {
             var url = GetUrl(environment: environment);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Body, Is.Not.Null);
 
-            var areas = StreamHelper.Read<Area[]>(response.Body);
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
             Assert.That(areas, Is.Not.Null.And.Not.Empty);
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsBadRequest_Environment(string environment)
+        public async Task RunV1_InvalidEnvironment_ReturnsBadRequest(string environment)
         {
             var url = GetUrl(environment: environment);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -150,28 +152,28 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(EnvironmentConstants.TimesOfDay.Day)]
         [TestCase(EnvironmentConstants.TimesOfDay.Night)]
-        public async Task Run_ReturnsAreas_TimeOfDay(string timeOfDay)
+        public async Task RunV1_ValidTimeOfDay_ReturnsAreas(string timeOfDay)
         {
             var url = GetUrl(timeOfDay: timeOfDay);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, timeOfDay, 1);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, timeOfDay, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Body, Is.Not.Null);
 
-            var areas = StreamHelper.Read<Area[]>(response.Body);
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
             Assert.That(areas, Is.Not.Null.And.Not.Empty);
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsBadRequest_TimeOfDay(string timeOfDay)
+        public async Task RunV1_InvalidTimeOfDay_ReturnsBadRequest(string timeOfDay)
         {
             var url = GetUrl(timeOfDay: timeOfDay);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, timeOfDay, 1);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, timeOfDay, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -210,12 +212,441 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         [TestCase(27)]
         [TestCase(28)]
         [TestCase(29)]
-        [TestCase(EncounterSpecifications.MaximumLevel, Ignore = "There are no actual encounters with average level of 30")]
-        public async Task Run_ReturnsAreas_PartyLevel(int level)
+        public async Task RunV1_ValidPartyLevel_ReturnsAreas(int level)
         {
             var url = GetUrl(partyLevel: level);
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, level);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, level);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(0)]
+        [TestCase(EncounterSpecifications.MaximumLevel + 1)]
+        [TestCase(EncounterSpecifications.MaximumLevel + 2)]
+        public async Task RunV1_InvalidPartyLevel_ReturnsBadRequest(int level)
+        {
+            var url = GetUrl(partyLevel: level);
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, level);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var responseBody = StreamHelper.Read(response.Body);
+            Assert.That(responseBody, Is.Empty);
+        }
+
+        [Test]
+        public async Task RunV1_NoAllowAquatic_ReturnsAreas()
+        {
+            var url = GetUrl();
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV1_AllowAquatic_ReturnsAreas(bool allowAquatic)
+        {
+            var url = GetUrl(query: $"allowAquatic={allowAquatic}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase("")]
+        [TestCase("Invalid")]
+        public async Task RunV1_InvalidAllowAquatic_ReturnsAreas(string allowAquatic)
+        {
+            var url = GetUrl(query: $"allowAquatic={allowAquatic}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [Test]
+        public async Task RunV1_NoAllowUnderground_ReturnsAreas()
+        {
+            var url = GetUrl();
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV1_AllowUnderground_ReturnsAreas(bool allowUnderground)
+        {
+            var url = GetUrl(query: $"allowUnderground={allowUnderground}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase("")]
+        [TestCase("Invalid")]
+        public async Task RunV1_InvalidAllowUnderground_ReturnsAreas(string allowUnderground)
+        {
+            var url = GetUrl(query: $"allowUnderground={allowUnderground}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [Test]
+        public async Task RunV1_NoCreatureTypeFilters_ReturnsAreas()
+        {
+            var url = GetUrl();
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Animal)]
+        [TestCase(EncounterCreatureConstants.Types.Construct)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Elemental)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase(EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Outsider)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
+        [TestCase(EncounterCreatureConstants.Types.Undead)]
+        [TestCase(EncounterCreatureConstants.Types.Vermin)]
+        public async Task RunV1_CreatureTypeFilter_ReturnsAreas(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
+        {
+            var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, level);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
+        public async Task RunV1_CreatureTypeFilterWithNoValidEncounter_ReturnsBadRequest(string creatureType, string environment, int level)
+        {
+            var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, level);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var responseBody = StreamHelper.Read(response.Body);
+            Assert.That(responseBody, Is.Empty);
+        }
+
+        [Test]
+        public async Task RunV1_MultipleCreatureTypeFilters_ReturnsAreas()
+        {
+            var url = GetUrl(query: $"creatureTypeFilters=humanoid&creatureTypeFilters=animal");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase("")]
+        [TestCase("Invalid")]
+        public async Task RunV1_InvalidCreatureTypeFilter_ReturnsAreas(string creatureType)
+        {
+            var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<AreaV1[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [Test]
+        public async Task BUG_RunV1_ValidSpecifications_WritesCamelCaseJson()
+        {
+            var url = GetUrl();
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV1(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var json = StreamHelper.Read(response.Body);
+            Assert.That(json, Contains.Substring("\"type\""));
+        }
+
+        [Test]
+        public async Task RunV2_ValidSpecifications_ReturnsAreas()
+        {
+            var url = GetUrl(version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<Area[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(-2)]
+        [TestCase(-1)]
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(10)]
+        [TestCase(100)]
+        public async Task RunV2_AnyDungeonLevel_ReturnsAreas(int level)
+        {
+            var url = GetUrl(dungeonLevel: level, partyLevel: 5, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, level, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 5);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<Area[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase(EnvironmentConstants.Temperatures.Cold)]
+        [TestCase(EnvironmentConstants.Temperatures.Temperate)]
+        [TestCase(EnvironmentConstants.Temperatures.Warm)]
+        public async Task RunV2_ValidTemperature_ReturnsAreas(string temperature)
+        {
+            var url = GetUrl(temperature: temperature, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, temperature, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<Area[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase("")]
+        [TestCase("Invalid")]
+        public async Task RunV2_InvalidTemperature_ReturnsBadRequest(string temperature)
+        {
+            var url = GetUrl(temperature: temperature, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, temperature, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var responseBody = StreamHelper.Read(response.Body);
+            Assert.That(responseBody, Is.Empty);
+        }
+
+        [TestCase(EnvironmentConstants.Aquatic)]
+        [TestCase(EnvironmentConstants.Civilized)]
+        [TestCase(EnvironmentConstants.Desert)]
+        [TestCase(EnvironmentConstants.Hills)]
+        [TestCase(EnvironmentConstants.Marsh)]
+        [TestCase(EnvironmentConstants.Mountain)]
+        [TestCase(EnvironmentConstants.Plains)]
+        [TestCase(EnvironmentConstants.Underground)]
+        public async Task RunV2_ValidEnvironment_ReturnsAreas(string environment)
+        {
+            var url = GetUrl(environment: environment, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<Area[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase("")]
+        [TestCase("Invalid")]
+        public async Task RunV2_InvalidEnvironment_ReturnsBadRequest(string environment)
+        {
+            var url = GetUrl(environment: environment, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var responseBody = StreamHelper.Read(response.Body);
+            Assert.That(responseBody, Is.Empty);
+        }
+
+        [TestCase(EnvironmentConstants.TimesOfDay.Day)]
+        [TestCase(EnvironmentConstants.TimesOfDay.Night)]
+        public async Task RunV2_ValidTimeOfDay_ReturnsAreas(string timeOfDay)
+        {
+            var url = GetUrl(timeOfDay: timeOfDay, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, timeOfDay, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var areas = StreamHelper.Read<Area[]>(response.Body);
+            Assert.That(areas, Is.Not.Null.And.Not.Empty);
+            Assert.That(areas[0].Type, Is.Not.Empty);
+        }
+
+        [TestCase("")]
+        [TestCase("Invalid")]
+        public async Task RunV2_InvalidTimeOfDay_ReturnsBadRequest(string timeOfDay)
+        {
+            var url = GetUrl(timeOfDay: timeOfDay, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, timeOfDay, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var responseBody = StreamHelper.Read(response.Body);
+            Assert.That(responseBody, Is.Empty);
+        }
+
+        [TestCase(EncounterSpecifications.MinimumLevel)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        [TestCase(8)]
+        [TestCase(9)]
+        [TestCase(10)]
+        [TestCase(11)]
+        [TestCase(12)]
+        [TestCase(13)]
+        [TestCase(14)]
+        [TestCase(15)]
+        [TestCase(16)]
+        [TestCase(17)]
+        [TestCase(18)]
+        [TestCase(19)]
+        [TestCase(20)]
+        [TestCase(21)]
+        [TestCase(22)]
+        [TestCase(23)]
+        [TestCase(24)]
+        [TestCase(25)]
+        [TestCase(26)]
+        [TestCase(27)]
+        [TestCase(28)]
+        [TestCase(29)]
+        public async Task RunV2_ValidPartyLevel_ReturnsAreas(int level)
+        {
+            var url = GetUrl(partyLevel: level, version: "v2");
+            var request = RequestHelper.BuildRequest(url, serviceProvider);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, level);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -227,13 +658,13 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [TestCase(0)]
-        [TestCase(EncounterSpecifications.MaximumLevel)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
-        public async Task Run_ReturnsBadRequest_PartyLevel(int level)
+        [TestCase(EncounterSpecifications.MaximumLevel + 2)]
+        public async Task RunV2_InvalidPartyLevel_ReturnsBadRequest(int level)
         {
-            var url = GetUrl(partyLevel: level);
+            var url = GetUrl(partyLevel: level, version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, level);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, level);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -244,11 +675,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_AllowAquatic_Default()
+        public async Task RunV2_NoAllowAquatic_ReturnsAreas()
         {
-            var url = GetUrl();
+            var url = GetUrl(version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -261,11 +692,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsAreas_AllowAquatic(bool allowAquatic)
+        public async Task RunV2_AllowAquatic_ReturnsAreas(bool allowAquatic)
         {
-            var url = GetUrl(query: $"allowAquatic={allowAquatic}");
+            var url = GetUrl(query: $"allowAquatic={allowAquatic}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -278,11 +709,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsAreas_AllowAquatic_InvalidValue(string allowAquatic)
+        public async Task RunV2_InvalidAllowAquatic_ReturnsAreas(string allowAquatic)
         {
-            var url = GetUrl(query: $"allowAquatic={allowAquatic}");
+            var url = GetUrl(query: $"allowAquatic={allowAquatic}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -294,11 +725,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_AllowUnderground_Default()
+        public async Task RunV2_NoAllowUnderground_ReturnsAreas()
         {
-            var url = GetUrl();
+            var url = GetUrl(version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -311,11 +742,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsAreas_AllowUnderground(bool allowUnderground)
+        public async Task RunV2_AllowUnderground_ReturnsAreas(bool allowUnderground)
         {
-            var url = GetUrl(query: $"allowUnderground={allowUnderground}");
+            var url = GetUrl(query: $"allowUnderground={allowUnderground}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -328,11 +759,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsAreas_AllowUnderground_InvalidValue(string allowUnderground)
+        public async Task RunV2_InvalidAllowUnderground_ReturnsAreas(string allowUnderground)
         {
-            var url = GetUrl(query: $"allowUnderground={allowUnderground}");
+            var url = GetUrl(query: $"allowUnderground={allowUnderground}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -344,11 +775,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters_Default()
+        public async Task RunV2_NoCreatureTypeFilters_ReturnsAreas()
         {
-            var url = GetUrl();
+            var url = GetUrl(version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -359,26 +790,26 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Animal)]
-        [TestCase(CreatureDataConstants.Types.Construct)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
-        [TestCase(CreatureDataConstants.Types.Elemental)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
-        [TestCase(CreatureDataConstants.Types.Humanoid)]
-        [TestCase(CreatureDataConstants.Types.MagicalBeast)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
-        [TestCase(CreatureDataConstants.Types.Outsider)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
-        [TestCase(CreatureDataConstants.Types.Undead)]
-        [TestCase(CreatureDataConstants.Types.Vermin)]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Animal)]
+        [TestCase(EncounterCreatureConstants.Types.Construct)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Elemental)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Humanoid)]
+        [TestCase(EncounterCreatureConstants.Types.MagicalBeast)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 11)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Outsider)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 6)]
+        [TestCase(EncounterCreatureConstants.Types.Undead)]
+        [TestCase(EncounterCreatureConstants.Types.Vermin)]
+        public async Task RunV2_CreatureTypeFilter_ReturnsAreas(string creatureType, string environment = EnvironmentConstants.Plains, int level = 1)
         {
-            var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
+            var url = GetUrl(query: $"creatureTypeFilters={creatureType}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, level);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, level);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -389,28 +820,28 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
             Assert.That(areas[0].Type, Is.Not.Empty);
         }
 
-        [TestCase(CreatureDataConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
-        [TestCase(CreatureDataConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
-        [TestCase(CreatureDataConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
-        public async Task Run_ReturnsBadRequest_CreatureTypeFilters(string creatureType, string environment, int level)
+        [TestCase(EncounterCreatureConstants.Types.Aberration, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Mountain, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Dragon, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Forest, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Fey, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Hills, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Giant, EnvironmentConstants.Plains, 10)]
+        [TestCase(EncounterCreatureConstants.Types.MonstrousHumanoid, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Underground, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Ooze, EnvironmentConstants.Plains, 7)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Marsh, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 1)]
+        [TestCase(EncounterCreatureConstants.Types.Plant, EnvironmentConstants.Plains, 6)]
+        public async Task RunV2_CreatureTypeFilterWithNoValidEncounter_ReturnsBadRequest(string creatureType, string environment, int level)
         {
-            var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
+            var url = GetUrl(query: $"creatureTypeFilters={creatureType}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, level);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, environment, EnvironmentConstants.TimesOfDay.Day, level);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -421,11 +852,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters_Multiple()
+        public async Task RunV2_MultipleCreatureTypeFilters_ReturnsAreas()
         {
-            var url = GetUrl(query: $"creatureTypeFilters=humanoid&creatureTypeFilters=animal");
+            var url = GetUrl(query: $"creatureTypeFilters=humanoid&creatureTypeFilters=animal", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -438,11 +869,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
 
         [TestCase("")]
         [TestCase("Invalid")]
-        public async Task Run_ReturnsAreas_CreatureTypeFilters_InvalidValue(string creatureType)
+        public async Task RunV2_InvalidCreatureTypeFilter_ReturnsAreas(string creatureType)
         {
-            var url = GetUrl(query: $"creatureTypeFilters={creatureType}");
+            var url = GetUrl(query: $"creatureTypeFilters={creatureType}", version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -454,11 +885,11 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration.Functions
         }
 
         [Test]
-        public async Task BUG_JsonIsSerializedCorrectly()
+        public async Task BUG_RunV2_ValidSpecifications_WritesCamelCaseJson()
         {
-            var url = GetUrl();
+            var url = GetUrl(version: "v2");
             var request = RequestHelper.BuildRequest(url, serviceProvider);
-            var response = await function.Run(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await function.RunV2(request, 1, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));

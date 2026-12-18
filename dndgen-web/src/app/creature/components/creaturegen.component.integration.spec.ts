@@ -153,7 +153,8 @@ describe('CreatureGen Component', () => {
       expect(viewModel!.creatureTypes).toContain('Aberration');
       expect(viewModel!.creatureTypes).toContain('Undead');
       expect(viewModel!.creatureTypes).toContain('Water');
-      expect(viewModel!.challengeRatings.length).toEqual(34);
+      // HACK: CreatureGen 2 adds challenge ratings 28-30 (34 -> 37). These tests call the live API, so accept either until it is deployed, then expect only 37
+      expect([34, 37]).toContain(viewModel!.challengeRatings.length);
       expect(viewModel!.challengeRatings).toContain('0');
       expect(viewModel!.challengeRatings).toContain('1/2');
       expect(viewModel!.challengeRatings).toContain('27');

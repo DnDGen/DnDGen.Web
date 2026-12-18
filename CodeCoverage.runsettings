@@ -2,14 +2,20 @@
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>
-      <DataCollector friendlyName="Code Coverage" uri="datacollector://Microsoft/CodeCoverage/2.0">
+      <DataCollector friendlyName="Code Coverage">
         <Configuration>
+          <IncludeTestAssembly>false</IncludeTestAssembly>
           <CodeCoverage>
             <ModulePaths>
-              <Exclude>
-                <ModulePath>.*\.Tests\..*</ModulePath>
-              </Exclude>
+              <Include>
+                <ModulePath>.*[\\/]DnDGen\.Api(\.[A-Za-z]+)?\.dll$</ModulePath>
+              </Include>
             </ModulePaths>
+            <Sources>
+              <Exclude>
+                <Source>.*\.g\.cs$</Source>
+              </Exclude>
+            </Sources>
           </CodeCoverage>
         </Configuration>
       </DataCollector>

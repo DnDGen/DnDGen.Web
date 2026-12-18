@@ -14,14 +14,14 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
     internal class ValidatorFunctionTests
     {
         private ValidateFunction _function;
-        private Mock<IEncounterVerifier> mockEncounterVerifier;
+        private Mock<IEncounterValidator> mockEncounterValidator;
         private Mock<ILogger<ValidateFunction>> mockLogger;
         private RequestHelper requestHelper;
 
         [SetUp]
         public void Setup()
         {
-            mockEncounterVerifier = new Mock<IEncounterVerifier>();
+            mockEncounterValidator = new Mock<IEncounterValidator>();
             mockLogger = new Mock<ILogger<ValidateFunction>>();
 
             var mockLoggerFactory = new Mock<ILoggerFactory>();
@@ -35,7 +35,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
             mockLoggerFactory.Setup(f => f.CreateLogger("DnDGen.Api.EncounterGen.Functions.ValidateFunction")).Returns(mockLogger.Object);
 
             var mockDependencyFactory = new Mock<IDependencyFactory>();
-            mockDependencyFactory.Setup(f => f.Get<IEncounterVerifier>()).Returns(mockEncounterVerifier.Object);
+            mockDependencyFactory.Setup(f => f.Get<IEncounterValidator>()).Returns(mockEncounterValidator.Object);
 
             _function = new ValidateFunction(mockLoggerFactory.Object, mockDependencyFactory.Object);
             requestHelper = new RequestHelper();
@@ -43,16 +43,16 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity(bool validity)
+        public async Task RunV1_ValidSpecifications_ReturnsEncounterValidity(bool validity)
         {
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day")))
+                    s.Summary == "Level 1 Temperate Plains Day")))
                 .Returns(validity);
 
             var request = requestHelper.BuildRequest();
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -64,20 +64,20 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_AllowAquatic(bool validity)
+        public async Task RunV1_AllowAquatic_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
                 { "allowAquatic", bool.TrueString }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic")))
                 .Returns(validity);
 
             var request = requestHelper.BuildRequest(query);
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -89,20 +89,20 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_AllowUnderground(bool validity)
+        public async Task RunV1_AllowUnderground_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
                 { "allowUnderground", bool.TrueString }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing underground")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing underground")))
                 .Returns(validity);
 
             var request = requestHelper.BuildRequest(query);
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -114,20 +114,20 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_CreatureTypeFilters(bool validity)
+        public async Task RunV1_CreatureTypeFilter_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid }
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid }
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
                 .Returns(validity);
 
             var request = requestHelper.BuildRequest(query);
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -139,21 +139,21 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_MultipleCreatureTypeFilters(bool validity)
+        public async Task RunV1_MultipleCreatureTypeFilters_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Animal },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
                 .Returns(validity);
 
             var request = requestHelper.BuildRequest(query);
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -165,23 +165,23 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(true)]
         [TestCase(false)]
-        public async Task Run_ReturnsTheEncounterValidity_AllParameters(bool validity)
+        public async Task RunV1_AllParameters_ReturnsEncounterValidity(bool validity)
         {
             var query = new NameValueCollection
             {
                 { "allowAquatic", bool.TrueString },
                 { "allowUnderground", bool.TrueString },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Humanoid },
-                { "creatureTypeFilters", CreatureDataConstants.Types.Animal },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
             };
-            mockEncounterVerifier
+            mockEncounterValidator
                 .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
-                    s.Description == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
                 .Returns(validity);
 
             var request = requestHelper.BuildRequest(query);
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -192,11 +192,11 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterValidity_WhenTemperatureInvalid()
+        public async Task RunV1_InvalidTemperature_ReturnsInvalid()
         {
             var request = requestHelper.BuildRequest();
 
-            var response = await _function.Run(request, "invalid", EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, "invalid", EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -207,11 +207,11 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterValidity_WhenEnvironmentInvalid()
+        public async Task RunV1_InvalidEnvironment_ReturnsInvalid()
         {
             var request = requestHelper.BuildRequest();
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, "invalid", EnvironmentConstants.TimesOfDay.Day, 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, "invalid", EnvironmentConstants.TimesOfDay.Day, 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -222,11 +222,11 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheEncounterValidity_WhenTimeOfDayInvalid()
+        public async Task RunV1_InvalidTimeOfDay_ReturnsInvalid()
         {
             var request = requestHelper.BuildRequest();
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, "invalid", 1);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, "invalid", 1);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -238,11 +238,222 @@ namespace DnDGen.Api.EncounterGen.Tests.Unit.Functions
 
         [TestCase(EncounterSpecifications.MinimumLevel - 1)]
         [TestCase(EncounterSpecifications.MaximumLevel + 1)]
-        public async Task Run_ReturnsTheEncounterValidity_WhenLevelInvalid(int badLevel)
+        public async Task RunV1_InvalidLevel_ReturnsInvalid(int badLevel)
         {
             var request = requestHelper.BuildRequest();
 
-            var response = await _function.Run(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, badLevel);
+            var response = await _function.RunV1(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, badLevel);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.False);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV2_ValidSpecifications_ReturnsEncounterValidity(bool validity)
+        {
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day")))
+                .Returns(validity);
+
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.EqualTo(validity));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV2_AllowAquatic_ReturnsEncounterValidity(bool validity)
+        {
+            var query = new NameValueCollection
+            {
+                { "allowAquatic", bool.TrueString }
+            };
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic")))
+                .Returns(validity);
+
+            var request = requestHelper.BuildRequest(query);
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.EqualTo(validity));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV2_AllowUnderground_ReturnsEncounterValidity(bool validity)
+        {
+            var query = new NameValueCollection
+            {
+                { "allowUnderground", bool.TrueString }
+            };
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day, allowing underground")))
+                .Returns(validity);
+
+            var request = requestHelper.BuildRequest(query);
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.EqualTo(validity));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV2_CreatureTypeFilter_ReturnsEncounterValidity(bool validity)
+        {
+            var query = new NameValueCollection
+            {
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid }
+            };
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Humanoid]")))
+                .Returns(validity);
+
+            var request = requestHelper.BuildRequest(query);
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.EqualTo(validity));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV2_MultipleCreatureTypeFilters_ReturnsEncounterValidity(bool validity)
+        {
+            var query = new NameValueCollection
+            {
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
+            };
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day, allowing [Animal, Humanoid]")))
+                .Returns(validity);
+
+            var request = requestHelper.BuildRequest(query);
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.EqualTo(validity));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunV2_AllParameters_ReturnsEncounterValidity(bool validity)
+        {
+            var query = new NameValueCollection
+            {
+                { "allowAquatic", bool.TrueString },
+                { "allowUnderground", bool.TrueString },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Humanoid },
+                { "creatureTypeFilters", EncounterCreatureConstants.Types.Animal },
+            };
+            mockEncounterValidator
+                .Setup(v => v.ValidEncounterExists(It.Is<EncounterSpecifications>(s =>
+                    s.Summary == "Level 1 Temperate Plains Day, allowing aquatic, allowing underground, allowing [Animal, Humanoid]")))
+                .Returns(validity);
+
+            var request = requestHelper.BuildRequest(query);
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.EqualTo(validity));
+        }
+
+        [Test]
+        public async Task RunV2_InvalidTemperature_ReturnsInvalid()
+        {
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV2(request, "invalid", EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.False);
+        }
+
+        [Test]
+        public async Task RunV2_InvalidEnvironment_ReturnsInvalid()
+        {
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, "invalid", EnvironmentConstants.TimesOfDay.Day, 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.False);
+        }
+
+        [Test]
+        public async Task RunV2_InvalidTimeOfDay_ReturnsInvalid()
+        {
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, "invalid", 1);
+            Assert.That(response, Is.InstanceOf<HttpResponseData>());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Body, Is.Not.Null);
+
+            var body = Convert.ToBoolean(StreamHelper.Read(response.Body));
+            Assert.That(body, Is.False);
+        }
+
+        [TestCase(EncounterSpecifications.MinimumLevel - 1)]
+        [TestCase(EncounterSpecifications.MaximumLevel + 1)]
+        public async Task RunV2_InvalidLevel_ReturnsInvalid(int badLevel)
+        {
+            var request = requestHelper.BuildRequest();
+
+            var response = await _function.RunV2(request, EnvironmentConstants.Temperatures.Temperate, EnvironmentConstants.Plains, EnvironmentConstants.TimesOfDay.Day, badLevel);
             Assert.That(response, Is.InstanceOf<HttpResponseData>());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));

@@ -15,7 +15,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsEnvironments()
+        public void Environments_NewModel_ContainsEveryEnvironment()
         {
             Assert.That(model.Environments, Is.EquivalentTo(new[]
             {
@@ -32,7 +32,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsTemperatures()
+        public void Temperatures_NewModel_ContainsEveryTemperature()
         {
             Assert.That(model.Temperatures, Is.EquivalentTo(new[]
             {
@@ -43,7 +43,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsTimesOfDay()
+        public void TimesOfDay_NewModel_ContainsEveryTimeOfDay()
         {
             Assert.That(model.TimesOfDay, Is.EquivalentTo(new[]
             {
@@ -53,30 +53,30 @@ namespace DnDGen.Api.Web.Tests.Unit.Models
         }
 
         [Test]
-        public void ModelContainsCreatureTypes()
+        public void CreatureTypes_NewModel_ContainsEveryCreatureType()
         {
             Assert.That(model.CreatureTypes, Is.EquivalentTo(new[]
             {
-                CreatureDataConstants.Types.Aberration,
-                CreatureDataConstants.Types.Animal,
-                CreatureDataConstants.Types.Construct,
-                CreatureDataConstants.Types.Dragon,
-                CreatureDataConstants.Types.Elemental,
-                CreatureDataConstants.Types.Fey,
-                CreatureDataConstants.Types.Giant,
-                CreatureDataConstants.Types.Humanoid,
-                CreatureDataConstants.Types.MagicalBeast,
-                CreatureDataConstants.Types.MonstrousHumanoid,
-                CreatureDataConstants.Types.Ooze,
-                CreatureDataConstants.Types.Outsider,
-                CreatureDataConstants.Types.Plant,
-                CreatureDataConstants.Types.Undead,
-                CreatureDataConstants.Types.Vermin,
+                EncounterCreatureConstants.Types.Aberration,
+                EncounterCreatureConstants.Types.Animal,
+                EncounterCreatureConstants.Types.Construct,
+                EncounterCreatureConstants.Types.Dragon,
+                EncounterCreatureConstants.Types.Elemental,
+                EncounterCreatureConstants.Types.Fey,
+                EncounterCreatureConstants.Types.Giant,
+                EncounterCreatureConstants.Types.Humanoid,
+                EncounterCreatureConstants.Types.MagicalBeast,
+                EncounterCreatureConstants.Types.MonstrousHumanoid,
+                EncounterCreatureConstants.Types.Ooze,
+                EncounterCreatureConstants.Types.Outsider,
+                EncounterCreatureConstants.Types.Plant,
+                EncounterCreatureConstants.Types.Undead,
+                EncounterCreatureConstants.Types.Vermin,
             }));
         }
 
         [Test]
-        public void ModelHasDefaults()
+        public void Defaults_NewModel_AreUndergroundSpecifications()
         {
             Assert.That(model.Defaults, Is.Not.Null);
             Assert.That(model.Defaults.Temperature, Is.EqualTo(EnvironmentConstants.Temperatures.Temperate));

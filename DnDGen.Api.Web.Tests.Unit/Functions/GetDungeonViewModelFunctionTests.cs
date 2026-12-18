@@ -36,7 +36,7 @@ namespace DnDGen.Api.Web.Tests.Unit.Functions
         }
 
         [Test]
-        public async Task Run_ReturnsTheDungeonViewModel()
+        public async Task Run_AnyRequest_ReturnsDungeonViewModel()
         {
             var request = requestHelper.BuildRequest();
 
@@ -73,21 +73,21 @@ namespace DnDGen.Api.Web.Tests.Unit.Functions
             }));
             Assert.That(model.CreatureTypes, Is.EquivalentTo(new[]
             {
-                CreatureDataConstants.Types.Aberration,
-                CreatureDataConstants.Types.Animal,
-                CreatureDataConstants.Types.Construct,
-                CreatureDataConstants.Types.Dragon,
-                CreatureDataConstants.Types.Elemental,
-                CreatureDataConstants.Types.Fey,
-                CreatureDataConstants.Types.Giant,
-                CreatureDataConstants.Types.Humanoid,
-                CreatureDataConstants.Types.MagicalBeast,
-                CreatureDataConstants.Types.MonstrousHumanoid,
-                CreatureDataConstants.Types.Ooze,
-                CreatureDataConstants.Types.Outsider,
-                CreatureDataConstants.Types.Plant,
-                CreatureDataConstants.Types.Undead,
-                CreatureDataConstants.Types.Vermin,
+                EncounterCreatureConstants.Types.Aberration,
+                EncounterCreatureConstants.Types.Animal,
+                EncounterCreatureConstants.Types.Construct,
+                EncounterCreatureConstants.Types.Dragon,
+                EncounterCreatureConstants.Types.Elemental,
+                EncounterCreatureConstants.Types.Fey,
+                EncounterCreatureConstants.Types.Giant,
+                EncounterCreatureConstants.Types.Humanoid,
+                EncounterCreatureConstants.Types.MagicalBeast,
+                EncounterCreatureConstants.Types.MonstrousHumanoid,
+                EncounterCreatureConstants.Types.Ooze,
+                EncounterCreatureConstants.Types.Outsider,
+                EncounterCreatureConstants.Types.Plant,
+                EncounterCreatureConstants.Types.Undead,
+                EncounterCreatureConstants.Types.Vermin,
             }));
 
             Assert.That(model.Defaults, Is.Not.Null);

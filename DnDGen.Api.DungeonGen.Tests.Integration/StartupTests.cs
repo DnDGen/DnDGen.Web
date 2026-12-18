@@ -7,24 +7,24 @@ namespace DnDGen.Api.DungeonGen.Tests.Integration
     public class StartupTests : IoCTests
     {
         [Test]
-        public void DependencyFactoryIsInjected()
+        public void DependencyFactory_Resolves_AsNinjectDependencyFactory()
         {
             var factory = InjectServiceAndAssertDuration<IDependencyFactory>();
             Assert.That(factory, Is.Not.Null.And.InstanceOf<NinjectDependencyFactory>());
         }
 
         [Test]
-        public void EXTERNAL_DungeonGeneratorInjected()
+        public void EXTERNAL_DungeonGenerator_Resolves_AnInstance()
         {
             var generator = InjectDependencyAndAssertDuration<IDungeonGenerator>();
             Assert.That(generator, Is.Not.Null);
         }
 
         [Test]
-        public void EXTERNAL_EncounterVerifierInjected()
+        public void EXTERNAL_EncounterValidator_Resolves_AnInstance()
         {
-            var verifier = InjectDependencyAndAssertDuration<IEncounterVerifier>();
-            Assert.That(verifier, Is.Not.Null);
+            var validator = InjectDependencyAndAssertDuration<IEncounterValidator>();
+            Assert.That(validator, Is.Not.Null);
         }
     }
 }

@@ -7,12 +7,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DnDGen.CharacterGen" Version="16.0.4" />
-    <PackageReference Include="DnDGen.CreatureGen" Version="1.0.9" />
-    <PackageReference Include="DnDGen.DungeonGen" Version="5.0.4" />
-    <PackageReference Include="DnDGen.EncounterGen" Version="6.0.5" />
-    <PackageReference Include="DnDGen.RollGen" Version="16.0.7" />
-    <PackageReference Include="DnDGen.TreasureGen" Version="12.0.6" />
+    <PackageReference Include="DnDGen.CharacterGen" Version="17.0.3" />
+    <PackageReference Include="DnDGen.CreatureGen" Version="2.0.2" />
+    <PackageReference Include="DnDGen.DungeonGen" Version="6.2.1" />
+    <PackageReference Include="DnDGen.EncounterGen" Version="7.0.1" />
+    <PackageReference Include="DnDGen.RollGen" Version="18.0.3" />
+    <PackageReference Include="DnDGen.TreasureGen" Version="13.0.2" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http" Version="3.3.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.OpenApi" Version="1.6.0" />

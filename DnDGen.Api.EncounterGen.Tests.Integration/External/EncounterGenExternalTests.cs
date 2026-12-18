@@ -5,19 +5,19 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
 {
     internal class EncounterGenExternalTests : IntegrationTests
     {
-        private IEncounterVerifier encounterVerifier;
+        private IEncounterValidator encounterValidator;
 
         [SetUp]
         public void Setup()
         {
-            encounterVerifier = GetDependency<IEncounterVerifier>();
+            encounterValidator = GetDependency<IEncounterValidator>();
         }
 
         [TestCase(EnvironmentConstants.Plains,
             EnvironmentConstants.Temperatures.Temperate,
             EnvironmentConstants.TimesOfDay.Day,
             1, false, false)]
-        public void ValidEncounterExists_ReturnsTrue(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
+        public void ValidEncounterExists_ValidSpecifications_ReturnsTrue(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
         {
             var specifications = new EncounterSpecifications
             {
@@ -29,7 +29,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
                 AllowUnderground = allowUnderground
             };
 
-            var valid = encounterVerifier.ValidEncounterExists(specifications);
+            var valid = encounterValidator.ValidEncounterExists(specifications);
             Assert.That(valid, Is.True);
         }
 
@@ -37,7 +37,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
             EnvironmentConstants.Temperatures.Temperate,
             EnvironmentConstants.TimesOfDay.Day,
             1, false, false)]
-        public void EncounterSpecifications_Description(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
+        public void Summary_NoCreatureTypeFilters_SummarizesSpecifications(string environment, string temperature, string timeOfDay, int level, bool allowAquatic, bool allowUnderground)
         {
             var specifications = new EncounterSpecifications
             {
@@ -51,7 +51,7 @@ namespace DnDGen.Api.EncounterGen.Tests.Integration.External
 
             Assert.That(specifications.CreatureTypeFilters, Is.Not.Null.And.Empty);
             Assert.That(specifications.CreatureTypeFilters.Any(), Is.False);
-            Assert.That(specifications.Description, Is.EqualTo($"Level {level} {temperature} {environment} {timeOfDay}"));
+            Assert.That(specifications.Summary, Is.EqualTo($"Level {level} {temperature} {environment} {timeOfDay}"));
         }
     }
 }

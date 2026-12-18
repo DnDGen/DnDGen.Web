@@ -20,8 +20,7 @@ namespace DnDGen.Api.TreasureGen.Dependencies
         /// <param name="kernel">The kernel.</param>
         private void RegisterServices()
         {
-            var treasureGenLoader = new TreasureGenModuleLoader();
-            treasureGenLoader.LoadModules(kernel);
+            TreasureGenModuleLoader.LoadModules(kernel);
         }
 
         public T Get<T>()

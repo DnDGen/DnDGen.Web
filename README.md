@@ -3,7 +3,7 @@ DnDGen.Web
 
 This is the website through which people can use the dice roller (RollGen), the equipment generator (TreasureGen), the creature generator (CreatureGen), the character generator (CharacterGen), the encounter generator (EncounterGen), and the dungeon generator (DungeonGen).
 
-[![Build Status](https://dev.azure.com/dndgen/DnDGen/_apis/build/status%2FDnDGen.Web%20-%20Build?branchName=main)](https://dev.azure.com/dndgen/DnDGen/_build/latest?definitionId=7&branchName=main) [![Theme Song](https://img.shields.io/badge/theme_song-Suno-ff69b4)](https://suno.com/s/ragoh4wenmvNWsgv)
+[![Build Status](https://github.com/DnDGen/DnDGen.Web/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/DnDGen/DnDGen.Web/actions/workflows/release.yml?query=branch%3Amain) [![Theme Song](https://img.shields.io/badge/theme_song-Suno-ff69b4)](https://suno.com/s/ragoh4wenmvNWsgv)
 
 ## Website
 
@@ -99,6 +99,15 @@ Base URL: `https://encounter.dndgen.com/api` · [Swagger UI](https://encounter.d
 | GET | `v1/encounter/{temperature}/{environment}/{timeOfDay}/level/{level}/generate` | `temperature`, `environment`, `timeOfDay` (string, path); `level` (int, path); `allowAquatic`, `allowUnderground` (bool, query, optional); `creatureTypeFilters` (string[], query, optional) | `Encounter` |
 | GET | `v1/encounter/{temperature}/{environment}/{timeOfDay}/level/{level}/validate` | same as generate | `bool` |
 
+**V2**
+
+| Method | Route | Parameters | Returns |
+|--------|-------|------------|---------|
+| GET | `v2/encounter/{temperature}/{environment}/{timeOfDay}/level/{level}/generate` | same as V1 | `Encounter` |
+| GET | `v2/encounter/{temperature}/{environment}/{timeOfDay}/level/{level}/validate` | same as V1 | `bool` |
+
+V1 returns each encounter creature as `{ creature: { name, description }, quantity, challengeRating }`. V2 returns EncounterGen 7's shape, `{ name, description, quantity, challengeRating }`.
+
 ### DungeonGen
 
 Base URL: `https://dungeon.dndgen.com/api` · [Swagger UI](https://dungeon.dndgen.com/api/swagger/ui)
@@ -109,6 +118,15 @@ Base URL: `https://dungeon.dndgen.com/api` · [Swagger UI](https://dungeon.dndge
 |--------|-------|------------|---------|
 | GET | `v1/dungeon/level/{dungeonLevel}/door/{temperature}/{environment}/{timeOfDay}/level/{partyLevel}/generate` | `dungeonLevel`, `partyLevel` (int, path); `temperature`, `environment`, `timeOfDay` (string, path); `allowAquatic`, `allowUnderground` (bool, query, optional); `creatureTypeFilters` (string[], query, optional) | `Area[]` |
 | GET | `v1/dungeon/level/{dungeonLevel}/hall/{temperature}/{environment}/{timeOfDay}/level/{partyLevel}/generate` | same as door | `Area[]` |
+
+**V2**
+
+| Method | Route | Parameters | Returns |
+|--------|-------|------------|---------|
+| GET | `v2/dungeon/level/{dungeonLevel}/door/{temperature}/{environment}/{timeOfDay}/level/{partyLevel}/generate` | same as V1 | `Area[]` |
+| GET | `v2/dungeon/level/{dungeonLevel}/hall/{temperature}/{environment}/{timeOfDay}/level/{partyLevel}/generate` | same as V1 | `Area[]` |
+
+V2 encounters use the V2 EncounterGen creature shape, and each area adds `squareFeet`.
 
 This will incrementally generate a dungeon, allowing the DM to map-as-you-go or apply their own map constraints as they see fit.
 

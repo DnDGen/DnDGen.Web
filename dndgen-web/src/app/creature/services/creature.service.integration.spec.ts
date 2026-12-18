@@ -30,7 +30,8 @@ describe('Creature Service', () => {
                 ]);
                 expect(viewmodel.creatureTypes.length).toBe(42);
                 expect(viewmodel.creatureTypes).toContain('Aberration');
-                expect(viewmodel.challengeRatings.length).toBe(34);
+                // HACK: CreatureGen 2 adds challenge ratings 28-30 (34 -> 37). These tests call the live API, so accept either until it is deployed, then expect only 37
+                expect([34, 37]).toContain(viewmodel.challengeRatings.length);
                 expect(viewmodel.challengeRatings.slice(0, 9)).toEqual(['0', '1/10', '1/8', '1/6', '1/4', '1/3', '1/2', '1', '2']);
                 resolve();
             });

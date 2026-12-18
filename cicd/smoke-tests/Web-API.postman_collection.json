@@ -112,7 +112,7 @@
 							"    pm.expect(model.templates.length).to.equal(44);\r",
 							"    pm.expect(model.alignments.length).to.equal(9);\r",
 							"    pm.expect(model.creatureTypes.length).to.equal(42);\r",
-							"    pm.expect(model.challengeRatings.length).to.equal(34);\r",
+							"    pm.expect(model.challengeRatings.length).to.equal(37);\r",
 							"});"
 						],
 						"type": "text/javascript",

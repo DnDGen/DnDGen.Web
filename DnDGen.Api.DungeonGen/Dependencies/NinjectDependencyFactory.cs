@@ -20,8 +20,7 @@ namespace DnDGen.Api.DungeonGen.Dependencies
         /// <param name="kernel">The kernel.</param>
         private void RegisterServices()
         {
-            var dungeonGenLoader = new DungeonGenModuleLoader();
-            dungeonGenLoader.LoadModules(kernel);
+            DungeonGenModuleLoader.LoadModules(kernel);
         }
 
         public T Get<T>()
