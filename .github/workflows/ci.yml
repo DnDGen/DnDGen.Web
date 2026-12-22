@@ -156,6 +156,50 @@ jobs:
           path: package/${{ matrix.project }}.zip
           if-no-files-found: error
 
+  # Against this commit's APIs rather than the live ones, so a mismatch between them shows before deployment.
+  # release.yml still runs these tests against the live APIs after deploying each one.
+  website-integration:
+    name: Website integration tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dndgen-web
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dndgen-web/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci
+          npm install --global azurite azure-functions-core-tools@4
+
+      - name: Integration tests
+        run: |
+          npm run test:integration:local -- --output-file=./results/website-integration.xml
+          mv coverage/dndgen-web coverage/integration
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-integration-test-results
+          path: |
+            dndgen-web/results
+            dndgen-web/coverage/*/cobertura-coverage.xml
+          if-no-files-found: ignore
+
   website:
     name: Website
     runs-on: ubuntu-latest
@@ -183,11 +227,6 @@ jobs:
         run: |
           npm run test:unit:ci -- --output-file=./results/website-unit.xml
           mv coverage/dndgen-web coverage/unit
-
-      - name: Integration tests
-        run: |
-          npm run test:integration:ci -- --output-file=./results/website-integration.xml
-          mv coverage/dndgen-web coverage/integration
 
       - name: Start the website
         run: |

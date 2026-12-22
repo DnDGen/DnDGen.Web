@@ -17,6 +17,7 @@
     "test:integration": "ng test --no-watch --include='src/**/*.integration.spec.ts'",
     "test:unit:ci": "ng test --no-watch --runner-config vitest.config.ci.ts --coverage --coverage-reporters=cobertura --coverage-reporters=text-summary --include='src/**/*.unit.spec.ts'",
     "test:integration:ci": "ng test --no-watch --runner-config vitest.config.ci.integration.ts --coverage --coverage-reporters=cobertura --coverage-reporters=text-summary --include='src/**/*.integration.spec.ts'",
+    "test:integration:local": "node scripts/test-with-local-apis.mjs",
     "test:integration:ci:rollgen": "ng test --no-watch --runner-config vitest.config.ci.integration.ts --include='src/app/roll/**/*.integration.spec.ts'",
     "test:integration:ci:treasuregen": "ng test --no-watch --runner-config vitest.config.ci.integration.ts --include='src/app/treasure/**/*.integration.spec.ts'",
     "test:integration:ci:creaturegen": "ng test --no-watch --runner-config vitest.config.ci.integration.ts --include='src/app/creature/**/*.integration.spec.ts'",

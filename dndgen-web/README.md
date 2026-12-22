@@ -44,6 +44,7 @@ Run `npm run test` to execute all tests via [vitest](https://vitest.dev/), or ta
 | `npm run test` | All tests (unit + integration) |
 | `npm run test:unit` | Unit tests only |
 | `npm run test:integration` | Integration tests only |
+| `npm run test:integration:local` | Integration tests against this checkout's APIs, run locally |
 | `npm run test:rollgen` | All tests for RollGen |
 | `npm run test:treasuregen` | All tests for TreasureGen |
 | `npm run test:creaturegen` | All tests for CreatureGen |
@@ -52,6 +53,8 @@ Run `npm run test` to execute all tests via [vitest](https://vitest.dev/), or ta
 | `npm run test:dungeongen` | All tests for DungeonGen |
 
 The `:ci` variants (`test:unit:ci`, `test:integration:ci`, `test:integration:ci:*`) are used by the CI/CD pipelines — they add a JUnit reporter and write XML output files. `test:unit:ci` and `test:integration:ci` also measure code coverage and write a Cobertura report to `coverage/dndgen-web/`; the build pipeline publishes both reports together as the website's code coverage.
+
+The integration tests call the live APIs, except through `test:integration:local`, which pull requests and releases use so that a mismatch between the APIs and the website shows before deployment. It publishes all seven APIs, starts them on the ports listed in `local-apis.json` with [azurite](https://github.com/Azure/Azurite), and redirects the tests' requests to them. It needs the .NET SDK and `npm install --global azurite azure-functions-core-tools@4`. The tests run after each deployment still call the live APIs.
 
 ## File Naming Conventions
 

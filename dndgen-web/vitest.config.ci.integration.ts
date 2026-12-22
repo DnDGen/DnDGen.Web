@@ -7,6 +7,8 @@ export default defineConfig({
     globals: false,
     environment: 'jsdom',
     watch: false,
+    // Set by scripts/test-with-local-apis.mjs; otherwise the tests call the live APIs.
+    setupFiles: process.env["LOCAL_APIS"] ? ["./vitest.setup.local-apis.ts"] : [],
     testTimeout: 60000,
     hookTimeout: 60000,
     pool: 'forks',
