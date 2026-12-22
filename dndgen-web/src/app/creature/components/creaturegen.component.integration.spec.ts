@@ -410,7 +410,7 @@ describe('CreatureGen Component', () => {
         const model = fixture.componentInstance.creatureModel()!;
 
         helper.expectExists('#random');
-        helper.expectSelect('#random #randomChallengeRating', false, 'Any', 35, ['Any', ...model.challengeRatings]);
+        helper.expectSelect('#random #randomChallengeRating', false, 'Any', model.challengeRatings.length + 1, ['Any', ...model.challengeRatings]);
         helper.expectSelect('#random #randomAlignment', false, 'Any', 10, ['Any', ...model.alignments]);
         helper.expectSelect('#random #randomCreatureType', false, 'Any', 43, ['Any', ...model.creatureTypes]);
         helper.expectTextContent('#random #randomTemplates .selected-empty', 'Any templates');
