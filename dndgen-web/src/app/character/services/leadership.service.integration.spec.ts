@@ -29,12 +29,14 @@ describe('Leadership Service', () => {
         }
 
         it('generates leadership', async () => {
-            const leadership = await firstValueFrom(leadershipService.generate(15, 5, 'Heavy warhorse'));
+            const response = leadershipService.generate(15, 5, 'Heavy warhorse');
+            const leadership = await firstValueFrom(response);
 
             expect(leadership).toBeTruthy();
             expect(leadership.score).toBeGreaterThanOrEqual(18);
             expect(leadership.score).toBeLessThanOrEqual(22);
-            expect(leadership.cohortScore).toEqual(expectedCohortScore(leadership, true));
+            const cohortScore = expectedCohortScore(leadership, true);
+            expect(leadership.cohortScore).toEqual(cohortScore);
             expect(leadership.followerQuantities).toBeTruthy();
             expect(leadership.followerQuantities.level1).toBeGreaterThan(0);
             expect(leadership.followerQuantities.level2).toBeGreaterThanOrEqual(0);
@@ -50,12 +52,14 @@ describe('Leadership Service', () => {
         });
 
         it('generates leadership without animal', async () => {
-            const leadership = await firstValueFrom(leadershipService.generate(15, 5, ''));
+            const response = leadershipService.generate(15, 5, '');
+            const leadership = await firstValueFrom(response);
 
             expect(leadership).toBeTruthy();
             expect(leadership.score).toBeGreaterThanOrEqual(18);
             expect(leadership.score).toBeLessThanOrEqual(22);
-            expect(leadership.cohortScore).toEqual(expectedCohortScore(leadership, false));
+            const cohortScore = expectedCohortScore(leadership, false);
+            expect(leadership.cohortScore).toEqual(cohortScore);
             expect(leadership.followerQuantities).toBeTruthy();
             expect(leadership.followerQuantities.level1).toBeGreaterThan(0);
             expect(leadership.followerQuantities.level2).toBeGreaterThanOrEqual(0);
@@ -71,12 +75,14 @@ describe('Leadership Service', () => {
         });
 
         it('generates poor leadership', async () => {
-            const leadership = await firstValueFrom(leadershipService.generate(6, -5, 'Heavy warhorse'));
+            const response = leadershipService.generate(6, -5, 'Heavy warhorse');
+            const leadership = await firstValueFrom(response);
 
             expect(leadership).toBeTruthy();
             expect(leadership.score).toBeGreaterThanOrEqual(-1);
             expect(leadership.score).toBeLessThanOrEqual(3);
-            expect(leadership.cohortScore).toEqual(expectedCohortScore(leadership, true));
+            const cohortScore = expectedCohortScore(leadership, true);
+            expect(leadership.cohortScore).toEqual(cohortScore);
             expect(leadership.followerQuantities).toBeTruthy();
             expect(leadership.followerQuantities.level1).toEqual(0);
             expect(leadership.followerQuantities.level2).toEqual(0);
