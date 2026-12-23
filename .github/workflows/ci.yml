@@ -134,7 +134,9 @@ jobs:
           }
 
       # This API's website tests, against it, the Web API (which serves the view models) and any other API its pages
-      # call. The Web API's job has none of its own: the website job runs them all against all seven APIs.
+      # call.
+      # The Web API's job has no website tests, on purpose. It is the backend for every generator's pages, so its
+      # tests would need all seven APIs and every integration test, which only repeats the website job's local run.
       - name: Install the website packages
         if: matrix.api != 'Web'
         working-directory: dndgen-web
