@@ -1,7 +1,7 @@
 ﻿import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LeadershipService } from './leadership.service'
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Character } from '../models/character.model';
@@ -19,66 +19,78 @@ describe('Leadership Service', () => {
             leadershipService = TestBed.inject(LeadershipService);
         });
 
-        it('generates leadership', () => new Promise<void>(resolve => {
-            leadershipService.generate(15, 5, 'Heavy warhorse').subscribe((leadership) => {
-                expect(leadership).toBeTruthy();
-                expect(leadership.score).toBeCloseTo(20, -1);
-                expect(leadership.cohortScore).toBeCloseTo(leadership.score, -1);
-                expect(leadership.followerQuantities).toBeTruthy();
-                expect(leadership.followerQuantities.level1).toBeGreaterThan(0);
-                expect(leadership.followerQuantities.level2).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level2).toBeLessThanOrEqual(leadership.followerQuantities.level1);
-                expect(leadership.followerQuantities.level3).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level3).toBeLessThanOrEqual(leadership.followerQuantities.level2);
-                expect(leadership.followerQuantities.level4).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level4).toBeLessThanOrEqual(leadership.followerQuantities.level3);
-                expect(leadership.followerQuantities.level5).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level5).toBeLessThanOrEqual(leadership.followerQuantities.level4);
-                expect(leadership.followerQuantities.level6).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level6).toBeLessThanOrEqual(leadership.followerQuantities.level5);
+        // Each cohort the leader has randomly caused the death of costs 2, as does an animal
+        function expectedCohortScore(leadership: Leadership, hasAnimal: boolean): number {
+            const deaths = leadership.leadershipModifiers
+                .map(modifier => /^Caused the death of (\d+) cohort/.exec(modifier))
+                .find(match => match);
 
-                resolve();
-            });
-        }));
+            return leadership.score - 2 * Number(deaths?.[1] ?? 0) - (hasAnimal ? 2 : 0);
+        }
 
-        it('generates leadership without animal', () => new Promise<void>(resolve => {
-            leadershipService.generate(15, 5, '').subscribe((leadership) => {
-                expect(leadership).toBeTruthy();
-                expect(leadership.score).toBeCloseTo(20, -1);
-                expect(leadership.cohortScore).toBeCloseTo(leadership.score, -1);
-                expect(leadership.followerQuantities).toBeTruthy();
-                expect(leadership.followerQuantities.level1).toBeGreaterThan(0);
-                expect(leadership.followerQuantities.level2).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level2).toBeLessThanOrEqual(leadership.followerQuantities.level1);
-                expect(leadership.followerQuantities.level3).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level3).toBeLessThanOrEqual(leadership.followerQuantities.level2);
-                expect(leadership.followerQuantities.level4).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level4).toBeLessThanOrEqual(leadership.followerQuantities.level3);
-                expect(leadership.followerQuantities.level5).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level5).toBeLessThanOrEqual(leadership.followerQuantities.level4);
-                expect(leadership.followerQuantities.level6).toBeGreaterThanOrEqual(0);
-                expect(leadership.followerQuantities.level6).toBeLessThanOrEqual(leadership.followerQuantities.level5);
+        it('generates leadership', async () => {
+            const response = leadershipService.generate(15, 5, 'Heavy warhorse');
+            const leadership = await firstValueFrom(response);
 
-                resolve();
-            });
-        }));
+            expect(leadership).toBeTruthy();
+            expect(leadership.score).toBeGreaterThanOrEqual(18);
+            expect(leadership.score).toBeLessThanOrEqual(22);
+            const cohortScore = expectedCohortScore(leadership, true);
+            expect(leadership.cohortScore).toEqual(cohortScore);
+            expect(leadership.followerQuantities).toBeTruthy();
+            expect(leadership.followerQuantities.level1).toBeGreaterThan(0);
+            expect(leadership.followerQuantities.level2).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level2).toBeLessThanOrEqual(leadership.followerQuantities.level1);
+            expect(leadership.followerQuantities.level3).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level3).toBeLessThanOrEqual(leadership.followerQuantities.level2);
+            expect(leadership.followerQuantities.level4).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level4).toBeLessThanOrEqual(leadership.followerQuantities.level3);
+            expect(leadership.followerQuantities.level5).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level5).toBeLessThanOrEqual(leadership.followerQuantities.level4);
+            expect(leadership.followerQuantities.level6).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level6).toBeLessThanOrEqual(leadership.followerQuantities.level5);
+        });
 
-        it('generates poor leadership', () => new Promise<void>(resolve => {
-            leadershipService.generate(6, -5, 'Heavy warhorse').subscribe((leadership) => {
-                expect(leadership).toBeTruthy();
-                expect(leadership.score).toBeCloseTo(1, -1);
-                expect(leadership.cohortScore).toBeCloseTo(leadership.score, -2);
-                expect(leadership.followerQuantities).toBeTruthy();
-                expect(leadership.followerQuantities.level1).toEqual(0);
-                expect(leadership.followerQuantities.level2).toEqual(0);
-                expect(leadership.followerQuantities.level3).toEqual(0);
-                expect(leadership.followerQuantities.level4).toEqual(0);
-                expect(leadership.followerQuantities.level5).toEqual(0);
-                expect(leadership.followerQuantities.level6).toEqual(0);
+        it('generates leadership without animal', async () => {
+            const response = leadershipService.generate(15, 5, '');
+            const leadership = await firstValueFrom(response);
 
-                resolve();
-            });
-        }));
+            expect(leadership).toBeTruthy();
+            expect(leadership.score).toBeGreaterThanOrEqual(18);
+            expect(leadership.score).toBeLessThanOrEqual(22);
+            const cohortScore = expectedCohortScore(leadership, false);
+            expect(leadership.cohortScore).toEqual(cohortScore);
+            expect(leadership.followerQuantities).toBeTruthy();
+            expect(leadership.followerQuantities.level1).toBeGreaterThan(0);
+            expect(leadership.followerQuantities.level2).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level2).toBeLessThanOrEqual(leadership.followerQuantities.level1);
+            expect(leadership.followerQuantities.level3).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level3).toBeLessThanOrEqual(leadership.followerQuantities.level2);
+            expect(leadership.followerQuantities.level4).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level4).toBeLessThanOrEqual(leadership.followerQuantities.level3);
+            expect(leadership.followerQuantities.level5).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level5).toBeLessThanOrEqual(leadership.followerQuantities.level4);
+            expect(leadership.followerQuantities.level6).toBeGreaterThanOrEqual(0);
+            expect(leadership.followerQuantities.level6).toBeLessThanOrEqual(leadership.followerQuantities.level5);
+        });
+
+        it('generates poor leadership', async () => {
+            const response = leadershipService.generate(6, -5, 'Heavy warhorse');
+            const leadership = await firstValueFrom(response);
+
+            expect(leadership).toBeTruthy();
+            expect(leadership.score).toBeGreaterThanOrEqual(-1);
+            expect(leadership.score).toBeLessThanOrEqual(3);
+            const cohortScore = expectedCohortScore(leadership, true);
+            expect(leadership.cohortScore).toEqual(cohortScore);
+            expect(leadership.followerQuantities).toBeTruthy();
+            expect(leadership.followerQuantities.level1).toEqual(0);
+            expect(leadership.followerQuantities.level2).toEqual(0);
+            expect(leadership.followerQuantities.level3).toEqual(0);
+            expect(leadership.followerQuantities.level4).toEqual(0);
+            expect(leadership.followerQuantities.level5).toEqual(0);
+            expect(leadership.followerQuantities.level6).toEqual(0);
+        });
     
         it('generates cohort', () => new Promise<void>(resolve => {
             leadershipService
