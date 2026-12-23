@@ -1,7 +1,7 @@
 ﻿import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { EncounterService } from './encounter.service'
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { EncounterGenViewModel } from '../models/encountergen-view-model.model';
@@ -19,25 +19,25 @@ describe('Encounter Service', () => {
             encounterService = TestBed.inject(EncounterService);
         });
 
-        it('gets the encounter view model', () => new Promise<void>(resolve => {
-            encounterService.getViewModel().subscribe((viewmodel) => {
-                expect(viewmodel).toBeTruthy();
-                expect(viewmodel.environments.length).toBe(9);
-                expect(viewmodel.temperatures.length).toBe(3);
-                expect(viewmodel.timesOfDay.length).toBe(2);
-                expect(viewmodel.creatureTypes.length).toBe(15);
-                expect(viewmodel.defaults.environment).toBe('Plains');
-                expect(viewmodel.defaults.temperature).toBe('Temperate');
-                expect(viewmodel.defaults.timeOfDay).toBe('Day');
-                expect(viewmodel.defaults.level).toBe(1);
-                expect(viewmodel.defaults.allowAquatic).toBe(false);
-                expect(viewmodel.defaults.allowUnderground).toBe(false);
-                resolve();
-            });
-        }));
+        it('gets the encounter view model', async () => {
+            const response = encounterService.getViewModel();
+            const viewmodel = await firstValueFrom(response);
+
+            expect(viewmodel).toBeTruthy();
+            expect(viewmodel.environments.length).toBe(9);
+            expect(viewmodel.temperatures.length).toBe(3);
+            expect(viewmodel.timesOfDay.length).toBe(2);
+            expect(viewmodel.creatureTypes.length).toBe(15);
+            expect(viewmodel.defaults.environment).toBe('Plains');
+            expect(viewmodel.defaults.temperature).toBe('Temperate');
+            expect(viewmodel.defaults.timeOfDay).toBe('Day');
+            expect(viewmodel.defaults.level).toBe(1);
+            expect(viewmodel.defaults.allowAquatic).toBe(false);
+            expect(viewmodel.defaults.allowUnderground).toBe(false);
+        });
     
-        it('generates default encounter', () => new Promise<void>(resolve => {
-            encounterService
+        it('generates default encounter', async () => {
+            const response = encounterService
                 .generate(
                     'Plains',
                     'Temperate',
@@ -46,16 +46,15 @@ describe('Encounter Service', () => {
                     [],
                     false,
                     false,
-                )
-                .subscribe((encounter) => {
-                    expect(encounter).toBeTruthy();
-                    expect(encounter.description).toBeTruthy();
-                    resolve();
-                });
-        }));
+                );
+            const encounter = await firstValueFrom(response);
+
+            expect(encounter).toBeTruthy();
+            expect(encounter.description).toBeTruthy();
+        });
     
-        it('generates non-default encounter', () => new Promise<void>(resolve => {
-            encounterService
+        it('generates non-default encounter', async () => {
+            const response = encounterService
                 .generate(
                     'Mountain',
                     'Cold',
@@ -63,16 +62,15 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((encounter) => {
-                    expect(encounter).toBeTruthy();
-                    expect(encounter.description).toBeTruthy();
-                    resolve();
-                });
-        }));
+                    true);
+            const encounter = await firstValueFrom(response);
+
+            expect(encounter).toBeTruthy();
+            expect(encounter.description).toBeTruthy();
+        });
     
-        it('validates a valid encounter', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates a valid encounter', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -80,15 +78,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('validates an invalid encounter - empty environment', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - empty environment', async () => {
+            const response = encounterService
                 .validate(
                     '',
                     'Cold',
@@ -96,15 +93,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - bad environment', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - bad environment', async () => {
+            const response = encounterService
                 .validate(
                     'BadEnvironment',
                     'Cold',
@@ -112,15 +108,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - empty temperature', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - empty temperature', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     '',
@@ -128,15 +123,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - bad temperature', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - bad temperature', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'BadTemp',
@@ -144,15 +138,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - empty time of day', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - empty time of day', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -160,15 +153,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - bad time of day', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - bad time of day', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -176,15 +168,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - level too low', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - level too low', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -192,15 +183,14 @@ describe('Encounter Service', () => {
                     0,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - level too high', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - level too high', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -208,15 +198,14 @@ describe('Encounter Service', () => {
                     100,
                     ['Undead', 'Giant', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates a valid encounter - empty filter', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates a valid encounter - empty filter', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -224,15 +213,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', '', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('BUG - validates a valid encounter - oozes', () => new Promise<void>(resolve => {
-            encounterService
+        it('BUG - validates a valid encounter - oozes', async () => {
+            const response = encounterService
                 .validate(
                     'Plains',
                     'Temperate',
@@ -240,15 +228,14 @@ describe('Encounter Service', () => {
                     7,
                     ['Ooze'],
                     false,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('validates a valid encounter - bad filter', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates a valid encounter - bad filter', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -256,15 +243,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Undead', 'Bad Filter', 'Dragon', 'Humanoid'],
                     true,
-                    true)
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    true);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('validates an invalid encounter - bad combo', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - bad combo', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -272,15 +258,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Plant', 'Ooze'],
                     false,
-                    false)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    false);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - bad combo and empty filter', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - bad combo and empty filter', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -288,15 +273,14 @@ describe('Encounter Service', () => {
                     9,
                     ['Plant', '', 'Ooze'],
                     false,
-                    false)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    false);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid encounter - bad combo and bad filter', () => new Promise<void>(resolve => {
-            encounterService
+        it('validates an invalid encounter - bad combo and bad filter', async () => {
+            const response = encounterService
                 .validate(
                     'Mountain',
                     'Cold',
@@ -304,11 +288,10 @@ describe('Encounter Service', () => {
                     9,
                     ['Plant', 'Bad Filter', 'Ooze'],
                     false,
-                    false)
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    false);
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     });
 });

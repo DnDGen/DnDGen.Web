@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CreatureService } from './creature.service';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import '@angular/compiler';
 import { CreatureGenViewModel } from '../models/creaturegen-view-model.model';
 import { Creature } from '../models/creature.model';
@@ -32,7 +32,7 @@ describe('Creature Service', () => {
             { name: 'a repeated template', templates: ['my template', 'my template'] },
         ];
 
-        it('gets the creature view model', () => new Promise<void>(resolve => {
+        it('gets the creature view model', async () => {
             const model = new CreatureGenViewModel(
                 ['creature 1', 'creature 2'],
                 ['template 1', 'template 2'],
@@ -42,75 +42,75 @@ describe('Creature Service', () => {
             );
             httpClientSpy.get.mockReturnValue(of(model));
 
-            creatureService.getViewModel().subscribe((viewmodel) => {
-                expect(viewmodel).toBe(model);
-                expect(httpClientSpy.get).toHaveBeenCalledWith('https://web.dndgen.com/api/v1/creature/viewmodel');
-                resolve();
-            });
-        }));
+            const response = creatureService.getViewModel();
+            const viewmodel = await firstValueFrom(response);
+
+            expect(viewmodel).toBe(model);
+            expect(httpClientSpy.get).toHaveBeenCalledWith('https://web.dndgen.com/api/v1/creature/viewmodel');
+        });
 
         templateCases.forEach(test => {
-            it(`validates a valid creature - ${test.name}`, () => new Promise<void>(resolve => {
+            it(`validates a valid creature - ${test.name}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(true));
 
-                creatureService.validateCreature('my creature', test.templates).subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        'https://creature.dndgen.com/api/v1/creature/my%20creature/validate',
-                        { params: templateParams(test.templates) });
-                    resolve();
-                });
-            }));
+                const response = creatureService.validateCreature('my creature', test.templates);
+                const validity = await firstValueFrom(response);
 
-            it(`validates an invalid creature - ${test.name}`, () => new Promise<void>(resolve => {
+                expect(validity).toBe(true);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    'https://creature.dndgen.com/api/v1/creature/my%20creature/validate',
+                    { params: templateParams(test.templates) });
+            });
+
+            it(`validates an invalid creature - ${test.name}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(false));
 
-                creatureService.validateCreature('my creature', test.templates).subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        'https://creature.dndgen.com/api/v1/creature/my%20creature/validate',
-                        { params: templateParams(test.templates) });
-                    resolve();
-                });
-            }));
+                const response = creatureService.validateCreature('my creature', test.templates);
+                const validity = await firstValueFrom(response);
 
-            it(`generates a creature - ${test.name}`, () => new Promise<void>(resolve => {
+                expect(validity).toBe(false);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    'https://creature.dndgen.com/api/v1/creature/my%20creature/validate',
+                    { params: templateParams(test.templates) });
+            });
+
+            it(`generates a creature - ${test.name}`, async () => {
                 const expected = new Creature('my creature summary');
                 httpClientSpy.get.mockReturnValue(of(expected));
 
-                creatureService.generateCreature('my creature', test.templates).subscribe((creature) => {
-                    expect(creature).toBe(expected);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        'https://creature.dndgen.com/api/v1/creature/my%20creature/generate',
-                        { params: templateParams(test.templates) });
-                    resolve();
-                });
-            }));
+                const response = creatureService.generateCreature('my creature', test.templates);
+                const creature = await firstValueFrom(response);
 
-            it(`validates a valid random creature - ${test.name}`, () => new Promise<void>(resolve => {
+                expect(creature).toBe(expected);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    'https://creature.dndgen.com/api/v1/creature/my%20creature/generate',
+                    { params: templateParams(test.templates) });
+            });
+
+            it(`validates a valid random creature - ${test.name}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(true));
 
-                creatureService.validateRandom(test.templates, '', '', '').subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        'https://creature.dndgen.com/api/v1/creature/validate',
-                        { params: templateParams(test.templates) });
-                    resolve();
-                });
-            }));
+                const response = creatureService.validateRandom(test.templates, '', '', '');
+                const validity = await firstValueFrom(response);
 
-            it(`generates a random creature - ${test.name}`, () => new Promise<void>(resolve => {
+                expect(validity).toBe(true);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    'https://creature.dndgen.com/api/v1/creature/validate',
+                    { params: templateParams(test.templates) });
+            });
+
+            it(`generates a random creature - ${test.name}`, async () => {
                 const expected = new Creature('my creature summary');
                 httpClientSpy.get.mockReturnValue(of(expected));
 
-                creatureService.generateRandom(test.templates, '', '', '').subscribe((creature) => {
-                    expect(creature).toBe(expected);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        'https://creature.dndgen.com/api/v1/creature/generate',
-                        { params: templateParams(test.templates) });
-                    resolve();
-                });
-            }));
+                const response = creatureService.generateRandom(test.templates, '', '', '');
+                const creature = await firstValueFrom(response);
+
+                expect(creature).toBe(expected);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    'https://creature.dndgen.com/api/v1/creature/generate',
+                    { params: templateParams(test.templates) });
+            });
         });
 
         const creatureNames = [
@@ -121,30 +121,30 @@ describe('Creature Service', () => {
         ];
 
         creatureNames.forEach(test => {
-            it(`validates the creature named ${test.name}`, () => new Promise<void>(resolve => {
+            it(`validates the creature named ${test.name}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(true));
 
-                creatureService.validateCreature(test.name, []).subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        `https://creature.dndgen.com/api/v1/creature/${test.encoded}/validate`,
-                        { params: new HttpParams() });
-                    resolve();
-                });
-            }));
+                const response = creatureService.validateCreature(test.name, []);
+                const validity = await firstValueFrom(response);
 
-            it(`generates the creature named ${test.name}`, () => new Promise<void>(resolve => {
+                expect(validity).toBe(true);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    `https://creature.dndgen.com/api/v1/creature/${test.encoded}/validate`,
+                    { params: new HttpParams() });
+            });
+
+            it(`generates the creature named ${test.name}`, async () => {
                 const expected = new Creature('my creature summary');
                 httpClientSpy.get.mockReturnValue(of(expected));
 
-                creatureService.generateCreature(test.name, []).subscribe((creature) => {
-                    expect(creature).toBe(expected);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith(
-                        `https://creature.dndgen.com/api/v1/creature/${test.encoded}/generate`,
-                        { params: new HttpParams() });
-                    resolve();
-                });
-            }));
+                const response = creatureService.generateCreature(test.name, []);
+                const creature = await firstValueFrom(response);
+
+                expect(creature).toBe(expected);
+                expect(httpClientSpy.get).toHaveBeenCalledWith(
+                    `https://creature.dndgen.com/api/v1/creature/${test.encoded}/generate`,
+                    { params: new HttpParams() });
+            });
         });
 
         const filterCases = [
@@ -170,36 +170,36 @@ describe('Creature Service', () => {
         ];
 
         filterCases.forEach(test => {
-            it(`validates a valid random creature - ${test.name}`, () => new Promise<void>(resolve => {
+            it(`validates a valid random creature - ${test.name}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(true));
 
-                creatureService.validateRandom(test.templates ?? [], test.cr, test.alignment, test.type).subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith('https://creature.dndgen.com/api/v1/creature/validate', { params: test.params });
-                    resolve();
-                });
-            }));
+                const response = creatureService.validateRandom(test.templates ?? [], test.cr, test.alignment, test.type);
+                const validity = await firstValueFrom(response);
 
-            it(`validates an invalid random creature - ${test.name}`, () => new Promise<void>(resolve => {
+                expect(validity).toBe(true);
+                expect(httpClientSpy.get).toHaveBeenCalledWith('https://creature.dndgen.com/api/v1/creature/validate', { params: test.params });
+            });
+
+            it(`validates an invalid random creature - ${test.name}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(false));
 
-                creatureService.validateRandom(test.templates ?? [], test.cr, test.alignment, test.type).subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith('https://creature.dndgen.com/api/v1/creature/validate', { params: test.params });
-                    resolve();
-                });
-            }));
+                const response = creatureService.validateRandom(test.templates ?? [], test.cr, test.alignment, test.type);
+                const validity = await firstValueFrom(response);
 
-            it(`generates a random creature - ${test.name}`, () => new Promise<void>(resolve => {
+                expect(validity).toBe(false);
+                expect(httpClientSpy.get).toHaveBeenCalledWith('https://creature.dndgen.com/api/v1/creature/validate', { params: test.params });
+            });
+
+            it(`generates a random creature - ${test.name}`, async () => {
                 const expected = new Creature('my creature summary');
                 httpClientSpy.get.mockReturnValue(of(expected));
 
-                creatureService.generateRandom(test.templates ?? [], test.cr, test.alignment, test.type).subscribe((creature) => {
-                    expect(creature).toBe(expected);
-                    expect(httpClientSpy.get).toHaveBeenCalledWith('https://creature.dndgen.com/api/v1/creature/generate', { params: test.params });
-                    resolve();
-                });
-            }));
+                const response = creatureService.generateRandom(test.templates ?? [], test.cr, test.alignment, test.type);
+                const creature = await firstValueFrom(response);
+
+                expect(creature).toBe(expected);
+                expect(httpClientSpy.get).toHaveBeenCalledWith('https://creature.dndgen.com/api/v1/creature/generate', { params: test.params });
+            });
         });
     });
 });

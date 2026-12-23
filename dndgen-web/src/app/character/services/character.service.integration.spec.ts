@@ -1,7 +1,7 @@
 ﻿import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CharacterService } from './character.service'
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { CharacterGenViewModel } from '../models/charactergen-view-model.model';
@@ -18,28 +18,28 @@ describe('Character Service', () => {
             characterService = TestBed.inject(CharacterService);
         });
 
-        it('gets the character view model', () => new Promise<void>(resolve => {
-            characterService.getViewModel().subscribe((viewmodel) => {
-                expect(viewmodel).toBeTruthy();
-                expect(viewmodel.alignmentRandomizerTypes.length).toBe(12);
-                expect(viewmodel.alignments.length).toBe(9);
-                expect(viewmodel.classNameRandomizerTypes.length).toBe(9);
-                expect(viewmodel.classNames.length).toBe(16);
-                expect(viewmodel.levelRandomizerTypes.length).toBe(6);
-                expect(viewmodel.baseRaceRandomizerTypes.length).toBe(7);
-                expect(viewmodel.baseRaces.length).toBe(71);
-                expect(viewmodel.metaraceRandomizerTypes.length).toBe(6);
-                expect(viewmodel.metaraces.length).toBe(13);
+        it('gets the character view model', async () => {
+            const response = characterService.getViewModel();
+            const viewmodel = await firstValueFrom(response);
 
-                //INFO: This allows us to bridge the deployment gap
-                // expect(viewmodel.abilitiesRandomizerTypes.length).toEqual(8);
-                expect([8, 9]).toContain(viewmodel.abilitiesRandomizerTypes.length);
-                resolve();
-            });
-        }));
+            expect(viewmodel).toBeTruthy();
+            expect(viewmodel.alignmentRandomizerTypes.length).toBe(12);
+            expect(viewmodel.alignments.length).toBe(9);
+            expect(viewmodel.classNameRandomizerTypes.length).toBe(9);
+            expect(viewmodel.classNames.length).toBe(16);
+            expect(viewmodel.levelRandomizerTypes.length).toBe(6);
+            expect(viewmodel.baseRaceRandomizerTypes.length).toBe(7);
+            expect(viewmodel.baseRaces.length).toBe(71);
+            expect(viewmodel.metaraceRandomizerTypes.length).toBe(6);
+            expect(viewmodel.metaraces.length).toBe(13);
+
+            //INFO: This allows us to bridge the deployment gap
+            // expect(viewmodel.abilitiesRandomizerTypes.length).toEqual(8);
+            expect([8, 9]).toContain(viewmodel.abilitiesRandomizerTypes.length);
+        });
     
-        it('generates character', () => new Promise<void>(resolve => {
-            characterService
+        it('generates character', async () => {
+            const response = characterService
                 .generate(
                     'Any',
                     '',
@@ -59,16 +59,15 @@ describe('Character Service', () => {
                     0,
                     0,
                     0,
-                    true)
-                .subscribe((character) => {
-                    expect(character).toBeTruthy();
-                    expect(character.summary).toBeTruthy();
-                    resolve();
-                });
-        }));
+                    true);
+            const character = await firstValueFrom(response);
+
+            expect(character).toBeTruthy();
+            expect(character.summary).toBeTruthy();
+        });
     
-        it('BUG - generates character with skills', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - generates character with skills', async () => {
+            const response = characterService
                 .generate(
                     'Any',
                     '',
@@ -88,27 +87,26 @@ describe('Character Service', () => {
                     0,
                     0,
                     0,
-                    true)
-                .subscribe((character) => {
-                    expect(character).toBeTruthy();
-                    expect(character.summary).toBeTruthy();
+                    true);
+            const character = await firstValueFrom(response);
 
-                    expect(character.skills.length).toBeTruthy();
+            expect(character).toBeTruthy();
+            expect(character.summary).toBeTruthy();
 
-                    let foundClassSkill = false;
+            expect(character.skills.length).toBeTruthy();
 
-                    for(let i = 0; i < character.skills.length; i++) {
-                        expect(character.skills[i].name).toBeTruthy();
-                        foundClassSkill ||= character.skills[i].classSkill;
-                    }
+            let foundClassSkill = false;
 
-                    expect(foundClassSkill).toBe(true);
-                    resolve();
-                });
-        }));
+            for(let i = 0; i < character.skills.length; i++) {
+                expect(character.skills[i].name).toBeTruthy();
+                foundClassSkill ||= character.skills[i].classSkill;
+            }
+
+            expect(foundClassSkill).toBe(true);
+        });
     
-        it('BUG - generates character with correct known spell sources', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - generates character with correct known spell sources', async () => {
+            const response = characterService
                 .generate(
                     'Any',
                     '',
@@ -128,24 +126,23 @@ describe('Character Service', () => {
                     0,
                     0,
                     0,
-                    true)
-                .subscribe((character) => {
-                    expect(character).toBeTruthy();
-                    expect(character.summary).toBeTruthy();
+                    true);
+            const character = await firstValueFrom(response);
 
-                    expect(character.magic.knownSpells.length).toBeTruthy();
-                    expect(character.magic.knownSpells[0].name).toBeTruthy();
-                    expect(character.magic.knownSpells[0].metamagic.length).toBeFalsy();
+            expect(character).toBeTruthy();
+            expect(character.summary).toBeTruthy();
 
-                    let keys = Object.keys(character.magic.knownSpells[0].sources);
-                    expect(keys.length).toBeTruthy();
-                    expect(character.magic.knownSpells[0].sources[keys[0]]).toBeGreaterThanOrEqual(0);
-                    resolve();
-                });
-        }));
+            expect(character.magic.knownSpells.length).toBeTruthy();
+            expect(character.magic.knownSpells[0].name).toBeTruthy();
+            expect(character.magic.knownSpells[0].metamagic.length).toBeFalsy();
+
+            let keys = Object.keys(character.magic.knownSpells[0].sources);
+            expect(keys.length).toBeTruthy();
+            expect(character.magic.knownSpells[0].sources[keys[0]]).toBeGreaterThanOrEqual(0);
+        });
     
-        it('BUG - generates character with correct prepared spell sources', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - generates character with correct prepared spell sources', async () => {
+            const response = characterService
                 .generate(
                     'Any',
                     '',
@@ -165,24 +162,23 @@ describe('Character Service', () => {
                     0,
                     0,
                     0,
-                    true)
-                .subscribe((character) => {
-                    expect(character).toBeTruthy();
-                    expect(character.summary).toBeTruthy();
+                    true);
+            const character = await firstValueFrom(response);
 
-                    expect(character.magic.preparedSpells.length).toBeTruthy();
-                    expect(character.magic.preparedSpells[0].name).toBeTruthy();
-                    expect(character.magic.preparedSpells[0].metamagic.length).toBeFalsy();
-                    
-                    let keys = Object.keys(character.magic.preparedSpells[0].sources);
-                    expect(keys.length).toBeTruthy();
-                    expect(character.magic.preparedSpells[0].sources[keys[0]]).toBeGreaterThanOrEqual(0);
-                    resolve();
-                });
-        }));
+            expect(character).toBeTruthy();
+            expect(character.summary).toBeTruthy();
+
+            expect(character.magic.preparedSpells.length).toBeTruthy();
+            expect(character.magic.preparedSpells[0].name).toBeTruthy();
+            expect(character.magic.preparedSpells[0].metamagic.length).toBeFalsy();
+
+            let keys = Object.keys(character.magic.preparedSpells[0].sources);
+            expect(keys.length).toBeTruthy();
+            expect(character.magic.preparedSpells[0].sources[keys[0]]).toBeGreaterThanOrEqual(0);
+        });
     
-        it('BUG - generates character with weapon summaries', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - generates character with weapon summaries', async () => {
+            const response = characterService
                 .generate(
                     'Any',
                     '',
@@ -202,18 +198,17 @@ describe('Character Service', () => {
                     0,
                     0,
                     0,
-                    true)
-                .subscribe((character) => {
-                    expect(character).toBeTruthy();
-                    expect(character.summary).toBeTruthy();
-                    expect(character.equipment.primaryHand).toBeTruthy();
-                    expect(character.equipment.primaryHand?.damageSummary || character.equipment.primaryHand?.damageDescription).toBeTruthy();
-                    resolve();
-                });
-        }));
+                    true);
+            const character = await firstValueFrom(response);
+
+            expect(character).toBeTruthy();
+            expect(character.summary).toBeTruthy();
+            expect(character.equipment.primaryHand).toBeTruthy();
+            expect(character.equipment.primaryHand?.damageSummary || character.equipment.primaryHand?.damageDescription).toBeTruthy();
+        });
     
-        it('generates character with set values', () => new Promise<void>(resolve => {
-            characterService
+        it('generates character with set values', async () => {
+            const response = characterService
                 .generate(
                     'Set',
                     'Neutral Good',
@@ -233,16 +228,15 @@ describe('Character Service', () => {
                     21,
                     4,
                     2,
-                    true)
-                .subscribe((character) => {
-                    expect(character).toBeTruthy();
-                    expect(character.summary).toBeTruthy();
-                    resolve();
-                });
-        }));
+                    true);
+            const character = await firstValueFrom(response);
+
+            expect(character).toBeTruthy();
+            expect(character.summary).toBeTruthy();
+        });
     
-        it('validates a valid character', () => new Promise<void>(resolve => {
-            characterService
+        it('validates a valid character', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -254,15 +248,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('validates an invalid character - bad alignment randomizer', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad alignment randomizer', async () => {
+            const response = characterService
                 .validate(
                     'Invalid',
                     'Neutral Good',
@@ -274,15 +267,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad alignment', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad alignment', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Bad Alignment',
@@ -294,15 +286,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad class name randomizer', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad class name randomizer', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -314,15 +305,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad class name', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad class name', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -334,15 +324,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad level randomizer', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad level randomizer', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -354,15 +343,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad level', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad level', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -374,15 +362,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('BUG - validates an invalid character - level too high', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - validates an invalid character - level too high', async () => {
+            const response = characterService
                 .validate(
                     'Any',
                     'Neutral Good',
@@ -394,15 +381,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Any Meta',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('BUG - validates an valid character - level at max', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - validates an valid character - level at max', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -414,15 +400,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('BUG - validates an invalid character - Good Lich', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - validates an invalid character - Good Lich', async () => {
+            const response = characterService
                 .validate(
                     'Good',
                     'Neutral Good',
@@ -434,15 +419,14 @@ describe('Character Service', () => {
                     'Aasimar',
                     'Set',
                     false,
-                    'Lich')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Lich');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('BUG - validates an valid character - Evil Lich', () => new Promise<void>(resolve => {
-            characterService
+        it('BUG - validates an valid character - Evil Lich', async () => {
+            const response = characterService
                 .validate(
                     'Evil',
                     'Neutral Good',
@@ -454,15 +438,14 @@ describe('Character Service', () => {
                     'Aasimar',
                     'Set',
                     false,
-                    'Lich')
-                .subscribe((validity) => {
-                    expect(validity).toBe(true);
-                    resolve();
-                });
-        }));
+                    'Lich');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(true);
+        });
     
-        it('validates an invalid character - bad base race randomizer', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad base race randomizer', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -474,15 +457,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad base race', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad base race', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -494,15 +476,14 @@ describe('Character Service', () => {
                     'Bad Race',
                     'Set',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad metarace randomizer', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad metarace randomizer', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -514,15 +495,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Bad',
                     false,
-                    'Ghost')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Ghost');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad metarace', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad metarace', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -534,15 +514,14 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Bad Metarace')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Bad Metarace');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     
-        it('validates an invalid character - bad combo', () => new Promise<void>(resolve => {
-            characterService
+        it('validates an invalid character - bad combo', async () => {
+            const response = characterService
                 .validate(
                     'Set',
                     'Neutral Good',
@@ -554,11 +533,10 @@ describe('Character Service', () => {
                     'Half-Orc',
                     'Set',
                     false,
-                    'Vampire')
-                .subscribe((validity) => {
-                    expect(validity).toBe(false);
-                    resolve();
-                });
-        }));
+                    'Vampire');
+            const validity = await firstValueFrom(response);
+
+            expect(validity).toBe(false);
+        });
     });
 });
