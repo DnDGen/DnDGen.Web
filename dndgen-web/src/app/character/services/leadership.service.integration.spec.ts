@@ -92,41 +92,35 @@ describe('Leadership Service', () => {
             expect(leadership.followerQuantities.level6).toEqual(0);
         });
     
-        it('generates cohort', () => new Promise<void>(resolve => {
-            leadershipService
-                .generateCohort(15, 20, 'Lawful Good', 'Paladin')
-                .subscribe((cohort) => {
-                    expect(cohort).toBeTruthy();
-                    expect(cohort!.summary).toBeTruthy();
+        it('generates cohort', async () => {
+            const response = leadershipService
+                .generateCohort(15, 20, 'Lawful Good', 'Paladin');
+            const cohort = await firstValueFrom(response);
 
-                    resolve();
-                });
-        }));
+            expect(cohort).toBeTruthy();
+            expect(cohort!.summary).toBeTruthy();
+        });
     
-        it('generates no cohort', () => new Promise<void>(resolve => {
-            leadershipService
-                .generateCohort(6, 1, 'Neutral Good', 'Fighter')
-                .subscribe((cohort) => {
-                    expect(cohort).toBeNull();
+        it('generates no cohort', async () => {
+            const response = leadershipService
+                .generateCohort(6, 1, 'Neutral Good', 'Fighter');
+            const cohort = await firstValueFrom(response);
 
-                    resolve();
-                });
-        }));
+            expect(cohort).toBeNull();
+        });
     
         const followerLevels = [1,2,3,4,5,6];
 
         followerLevels.forEach(test => {
-            it(`generates follower - level ${test}`, () => new Promise<void>(resolve => {
-                leadershipService
-                    .generateFollower(test, 'Lawful Good', 'Paladin')
-                    .subscribe((follower) => {
-                        expect(follower).toBeTruthy();
-                        expect(follower.summary).toBeTruthy();
-                        expect(follower.class.level).toBe(test);
+            it(`generates follower - level ${test}`, async () => {
+                const response = leadershipService
+                    .generateFollower(test, 'Lawful Good', 'Paladin');
+                const follower = await firstValueFrom(response);
 
-                        resolve();
-                    });
-            }));
+                expect(follower).toBeTruthy();
+                expect(follower.summary).toBeTruthy();
+                expect(follower.class.level).toBe(test);
+            });
         });
     });
 });

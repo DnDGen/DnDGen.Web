@@ -1,7 +1,7 @@
 ﻿import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CharacterService } from './character.service'
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { CharacterGenViewModel } from '../models/charactergen-view-model.model';
@@ -19,7 +19,7 @@ describe('Character Service', () => {
             characterService = new CharacterService(httpClientSpy as unknown as HttpClient);
         });
 
-        it('gets the character view model', () => new Promise<void>(resolve => {
+        it('gets the character view model', async () => {
             const model = new CharacterGenViewModel(
                 ['alignment randomizer 1', 'alignment randomizer 2'],
                 ['alignment 1', 'alignment 2'],
@@ -33,13 +33,13 @@ describe('Character Service', () => {
                 ['abilities randomizer 1', 'abilities randomizer 2'],
             );
             httpClientSpy.get.mockReturnValue(of(model));
-    
-            characterService.getViewModel().subscribe((viewmodel) => {
-                expect(viewmodel).toBe(model);
-                expect(httpClientSpy.get).toHaveBeenCalledWith('https://web.dndgen.com/api/v1/character/viewmodel');
-                resolve();
-            });
-        }));
+
+            const response = characterService.getViewModel();
+            const viewmodel = await firstValueFrom(response);
+
+            expect(viewmodel).toBe(model);
+            expect(httpClientSpy.get).toHaveBeenCalledWith('https://web.dndgen.com/api/v1/character/viewmodel');
+        });
     
         let booleanCombos = [
             {m: true, a: true},
@@ -49,7 +49,7 @@ describe('Character Service', () => {
         ];
 
         booleanCombos.forEach(test => {
-            it(`generates character - metarace ${test.m}, abilities ${test.a}`, () => new Promise<void>(resolve => {
+            it(`generates character - metarace ${test.m}, abilities ${test.a}`, async () => {
                 const expected = new Character('my character summary');
                 httpClientSpy.get.mockReturnValue(of(expected));
                 let params = new HttpParams()
@@ -72,8 +72,8 @@ describe('Character Service', () => {
                     .set('setWisdom', 1336)
                     .set('setCharisma', 96)
                     .set('allowAbilityAdjustments', test.a);
-        
-                characterService
+
+                const response = characterService
                     .generate(
                         'my alignment randomizer',
                         'my alignment',
@@ -93,15 +93,14 @@ describe('Character Service', () => {
                         1337,
                         1336,
                         96,
-                        test.a)
-                    .subscribe((character) => {
-                        expect(character).toBe(expected);
-                        expect(httpClientSpy.get).toHaveBeenCalledWith('https://character.dndgen.com/api/v1/character/generate', { params: params });
-                        resolve();
-                    });
-            }));
+                        test.a);
+                const character = await firstValueFrom(response);
+
+                expect(character).toBe(expected);
+                expect(httpClientSpy.get).toHaveBeenCalledWith('https://character.dndgen.com/api/v1/character/generate', { params: params });
+            });
             
-            it(`validates a valid character - metarace ${test.m}, abilities ${test.a}`, () => new Promise<void>(resolve => {
+            it(`validates a valid character - metarace ${test.m}, abilities ${test.a}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(true));
                 let params = new HttpParams()
                     .set('alignmentRandomizerType', 'my alignment randomizer')
@@ -116,7 +115,7 @@ describe('Character Service', () => {
                     .set('forceMetarace', test.m)
                     .set('setMetarace', 'my metarace');
 
-                characterService
+                const response = characterService
                     .validate(
                         'my alignment randomizer',
                         'my alignment',
@@ -128,15 +127,14 @@ describe('Character Service', () => {
                         'my base race',
                         'my metarace randomizer',
                         test.m,
-                        'my metarace')
-                    .subscribe((validity) => {
-                        expect(validity).toBe(true);
-                        expect(httpClientSpy.get).toHaveBeenCalledWith('https://character.dndgen.com/api/v1/character/validate', { params: params });
-                        resolve();
-                    });
-            }));
+                        'my metarace');
+                const validity = await firstValueFrom(response);
+
+                expect(validity).toBe(true);
+                expect(httpClientSpy.get).toHaveBeenCalledWith('https://character.dndgen.com/api/v1/character/validate', { params: params });
+            });
         
-            it(`validates an invalid character - metarace ${test.m}, abilities ${test.a}`, () => new Promise<void>(resolve => {
+            it(`validates an invalid character - metarace ${test.m}, abilities ${test.a}`, async () => {
                 httpClientSpy.get.mockReturnValue(of(false));
                 let params = new HttpParams()
                     .set('alignmentRandomizerType', 'my alignment randomizer')
@@ -150,8 +148,8 @@ describe('Character Service', () => {
                     .set('metaraceRandomizerType', 'my metarace randomizer')
                     .set('forceMetarace', test.m)
                     .set('setMetarace', 'my metarace');
-        
-                characterService
+
+                const response = characterService
                     .validate(
                         'my alignment randomizer',
                         'my alignment',
@@ -163,13 +161,12 @@ describe('Character Service', () => {
                         'my base race',
                         'my metarace randomizer',
                         test.m,
-                        'my metarace')
-                    .subscribe((validity) => {
-                        expect(validity).toBe(false);
-                        expect(httpClientSpy.get).toHaveBeenCalledWith('https://character.dndgen.com/api/v1/character/validate', { params: params });
-                        resolve();
-                    });
-            }));
+                        'my metarace');
+                const validity = await firstValueFrom(response);
+
+                expect(validity).toBe(false);
+                expect(httpClientSpy.get).toHaveBeenCalledWith('https://character.dndgen.com/api/v1/character/validate', { params: params });
+            });
         });
     });
 });

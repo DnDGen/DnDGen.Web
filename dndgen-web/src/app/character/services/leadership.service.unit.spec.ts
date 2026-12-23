@@ -1,7 +1,7 @@
 ﻿import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LeadershipService } from './leadership.service'
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Character } from '../models/character.model';
@@ -20,7 +20,7 @@ describe('Leadership Service', () => {
             leadershipService = new LeadershipService(httpClientSpy as unknown as HttpClient);
         });
 
-        it('generates leadership', () => new Promise<void>(resolve => {
+        it('generates leadership', async () => {
             const expected = new Leadership(
                 42, 
                 ['super awesome', 'a little lazy'],
@@ -30,17 +30,17 @@ describe('Leadership Service', () => {
             const params = new HttpParams()
                 .set('leaderCharismaBonus', 90210)
                 .set('leaderAnimal', 'leader animal');
-    
-            leadershipService.generate(9266, 90210, 'leader animal').subscribe((leadership) => {
-                expect(leadership).toBe(expected);
-                expect(httpClientSpy.get).toHaveBeenCalledWith(
-                    'https://character.dndgen.com/api/v1/leadership/level/9266/generate',
-                    { params: params });
-                resolve();
-            });
-        }));
 
-        it('generates leadership without animal', () => new Promise<void>(resolve => {
+            const response = leadershipService.generate(9266, 90210, 'leader animal');
+            const leadership = await firstValueFrom(response);
+
+            expect(leadership).toBe(expected);
+            expect(httpClientSpy.get).toHaveBeenCalledWith(
+                'https://character.dndgen.com/api/v1/leadership/level/9266/generate',
+                { params: params });
+        });
+
+        it('generates leadership without animal', async () => {
             const expected = new Leadership(
                 42, 
                 ['super awesome', 'a little lazy'],
@@ -50,63 +50,63 @@ describe('Leadership Service', () => {
             const params = new HttpParams()
                 .set('leaderCharismaBonus', 90210)
                 .set('leaderAnimal', '');
-    
-            leadershipService.generate(9266, 90210, '').subscribe((leadership) => {
-                expect(leadership).toBe(expected);
-                expect(httpClientSpy.get).toHaveBeenCalledWith(
-                    'https://character.dndgen.com/api/v1/leadership/level/9266/generate',
-                    { params: params });
-                resolve();
-            });
-        }));
 
-        it('generates cohort', () => new Promise<void>(resolve => {
+            const response = leadershipService.generate(9266, 90210, '');
+            const leadership = await firstValueFrom(response);
+
+            expect(leadership).toBe(expected);
+            expect(httpClientSpy.get).toHaveBeenCalledWith(
+                'https://character.dndgen.com/api/v1/leadership/level/9266/generate',
+                { params: params });
+        });
+
+        it('generates cohort', async () => {
             const expected = new Character('my cohort summary');
             httpClientSpy.get.mockReturnValue(of(expected));
             const params = new HttpParams()
                 .set('leaderLevel', 9266)
                 .set('leaderAlignment', 'leader alignment')
                 .set('leaderClassName', 'leader class');
-    
-            leadershipService.generateCohort(9266, 90210, 'leader alignment', 'leader class').subscribe((cohort) => {
-                expect(cohort).toBe(expected);
-                expect(httpClientSpy.get).toHaveBeenCalledWith(
-                    'https://character.dndgen.com/api/v1/cohort/score/90210/generate',
-                    { params: params });
-                resolve();
-            });
-        }));
 
-        it('generates no cohort', () => new Promise<void>(resolve => {
+            const response = leadershipService.generateCohort(9266, 90210, 'leader alignment', 'leader class');
+            const cohort = await firstValueFrom(response);
+
+            expect(cohort).toBe(expected);
+            expect(httpClientSpy.get).toHaveBeenCalledWith(
+                'https://character.dndgen.com/api/v1/cohort/score/90210/generate',
+                { params: params });
+        });
+
+        it('generates no cohort', async () => {
             httpClientSpy.get.mockReturnValue(of(''));
             const params = new HttpParams()
                 .set('leaderLevel', 9266)
                 .set('leaderAlignment', 'leader alignment')
                 .set('leaderClassName', 'leader class');
-    
-            leadershipService.generateCohort(9266, 90210, 'leader alignment', 'leader class').subscribe((cohort) => {
-                expect(cohort).toBeFalsy();
-                expect(httpClientSpy.get).toHaveBeenCalledWith(
-                    'https://character.dndgen.com/api/v1/cohort/score/90210/generate',
-                    { params: params });
-                resolve();
-            });
-        }));
 
-        it('generates follower', () => new Promise<void>(resolve => {
+            const response = leadershipService.generateCohort(9266, 90210, 'leader alignment', 'leader class');
+            const cohort = await firstValueFrom(response);
+
+            expect(cohort).toBeFalsy();
+            expect(httpClientSpy.get).toHaveBeenCalledWith(
+                'https://character.dndgen.com/api/v1/cohort/score/90210/generate',
+                { params: params });
+        });
+
+        it('generates follower', async () => {
             const expected = new Character('my follower summary');
             httpClientSpy.get.mockReturnValue(of(expected));
             const params = new HttpParams()
                 .set('leaderAlignment', 'leader alignment')
                 .set('leaderClassName', 'leader class');
-    
-            leadershipService.generateFollower(9266, 'leader alignment', 'leader class').subscribe((follower) => {
-                expect(follower).toBe(expected);
-                expect(httpClientSpy.get).toHaveBeenCalledWith(
-                    'https://character.dndgen.com/api/v1/follower/level/9266/generate',
-                    { params: params });
-                resolve();
-            });
-        }));
+
+            const response = leadershipService.generateFollower(9266, 'leader alignment', 'leader class');
+            const follower = await firstValueFrom(response);
+
+            expect(follower).toBe(expected);
+            expect(httpClientSpy.get).toHaveBeenCalledWith(
+                'https://character.dndgen.com/api/v1/follower/level/9266/generate',
+                { params: params });
+        });
     });
 });
