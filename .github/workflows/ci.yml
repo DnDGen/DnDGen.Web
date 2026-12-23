@@ -73,6 +73,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: dndgen-web/package-lock.json
 
       - name: Build
         run: dotnet build "$env:PROJECT/$env:PROJECT.csproj" --configuration Release
@@ -131,12 +133,31 @@ jobs:
             $global:LASTEXITCODE = 0
           }
 
+      # This API's website tests, against it, the Web API (which serves the view models) and any other API its pages
+      # call. The Web API's job has none of its own: the website job runs them all against all seven APIs.
+      - name: Install the website packages
+        if: matrix.api != 'Web'
+        working-directory: dndgen-web
+        run: npm ci
+
+      # bash: PowerShell's npm shim can drop the arguments after --.
+      - name: Website integration tests
+        if: matrix.api != 'Web'
+        working-directory: dndgen-web
+        shell: bash
+        env:
+          API: ${{ matrix.api }}
+          RESULTS: ./results/${{ matrix.artifact }}.website.xml
+        run: npm run test:integration:local -- "--api=$API" "--output-file=$RESULTS"
+
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}-test-results
-          path: TestResults
+          path: |
+            TestResults
+            dndgen-web/results
           if-no-files-found: ignore
 
       # Zipped as the Azure pipeline zipped it, so the zip's name stays <project>.zip for release.yml's rollback.
@@ -156,10 +177,8 @@ jobs:
           path: package/${{ matrix.project }}.zip
           if-no-files-found: error
 
-  # Against this commit's APIs rather than the live ones, so a mismatch between them shows before deployment.
-  # release.yml still runs these tests against the live APIs after deploying each one.
-  website-integration:
-    name: Website integration tests
+  website:
+    name: Website
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -181,43 +200,6 @@ jobs:
           cache-dependency-path: dndgen-web/package-lock.json
 
       - name: Install
-        run: |
-          npm ci
-          npm install --global azurite azure-functions-core-tools@4
-
-      - name: Integration tests
-        run: |
-          npm run test:integration:local -- --output-file=./results/website-integration.xml
-          mv coverage/dndgen-web coverage/integration
-
-      - name: Upload test results
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: website-integration-test-results
-          path: |
-            dndgen-web/results
-            dndgen-web/coverage/*/cobertura-coverage.xml
-          if-no-files-found: ignore
-
-  website:
-    name: Website
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dndgen-web
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: dndgen-web/package-lock.json
-
-      - name: Install
         run: npm ci
 
       - name: Build
@@ -227,6 +209,14 @@ jobs:
         run: |
           npm run test:unit:ci -- --output-file=./results/website-unit.xml
           mv coverage/dndgen-web coverage/unit
+
+      # Against this commit's APIs rather than the live ones, so a mismatch between them shows before deployment.
+      # release.yml still runs these tests against the live APIs after deploying each one.
+      - name: Integration tests
+        run: |
+          npm install --global azurite azure-functions-core-tools@4
+          npm run test:integration:local -- --output-file=./results/website-integration.xml
+          mv coverage/dndgen-web coverage/integration
 
       - name: Start the website
         run: |

@@ -4,6 +4,6 @@
   { "host": "creature.dndgen.com", "project": "DnDGen.Api.CreatureGen", "port": 7173 },
   { "host": "character.dndgen.com", "project": "DnDGen.Api.CharacterGen", "port": 7174 },
   { "host": "encounter.dndgen.com", "project": "DnDGen.Api.EncounterGen", "port": 7175 },
-  { "host": "dungeon.dndgen.com", "project": "DnDGen.Api.DungeonGen", "port": 7176 },
+  { "host": "dungeon.dndgen.com", "project": "DnDGen.Api.DungeonGen", "port": 7176, "alsoNeeds": ["DnDGen.Api.EncounterGen"] },
   { "host": "web.dndgen.com", "project": "DnDGen.Api.Web", "port": 7177 }
 ]
